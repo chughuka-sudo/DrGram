@@ -156,6 +156,10 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     SharedConfig.setAnimationsEnabled(!animations);
                     editor.commit();
                     ((TextCell) view).setChecked(!animations);
+                } else if (item.type == SWITCH_TYPE_DRGRAM_MOTION) {
+                    boolean enabled = !DrGramMotion.isEnabled();
+                    DrGramMotion.setEnabled(enabled);
+                    ((TextCell) view).setChecked(enabled);
                 }
             }
             GlassEngine.getCurrentGlassSettings();
@@ -286,6 +290,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
             if (ThanosEffect.supports()) {
                 items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsThanos"), LiteMode.FLAG_CHAT_THANOS));
             }
+            items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramMotionTitle), SWITCH_TYPE_DRGRAM_MOTION));
+            items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
         }
         items.add(Item.asSwitch(R.drawable.msg2_call_earpiece, LocaleController.getString(R.string.LiteOptionsCalls), LiteMode.FLAG_CALLS_ANIMATIONS));
         items.add(Item.asSwitch(R.drawable.msg2_videocall, LocaleController.getString(R.string.LiteOptionsAutoplayVideo), LiteMode.FLAG_AUTOPLAY_VIDEOS));
@@ -353,6 +359,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
     private static final int VIEW_TYPE_SWITCH2 = 5;
 
     public static final int SWITCH_TYPE_SMOOTH_TRANSITIONS = 1;
+    public static final int SWITCH_TYPE_DRGRAM_MOTION = 2;
 
     private class Adapter extends AdapterWithDiffUtils {
 
@@ -426,6 +433,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     SharedPreferences preferences = MessagesController.getGlobalMainSettings();
                     boolean animations = preferences.getBoolean("view_animations", true);
                     textCell.setTextAndCheck(item.text, animations, false);
+                } else if (item.type == SWITCH_TYPE_DRGRAM_MOTION) {
+                    textCell.setTextAndCheck(item.text, DrGramMotion.isEnabled(), false);
                 }
             }
         }

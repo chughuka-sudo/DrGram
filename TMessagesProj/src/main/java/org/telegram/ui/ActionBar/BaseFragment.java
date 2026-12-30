@@ -932,6 +932,7 @@ public abstract class BaseFragment {
         }
         updateSheetsVisibility();
         checkSystemBarColors();
+        org.telegram.ui.DrGramMotion.onFragmentVisible(fragmentView, getClass().getName());
     }
 
     protected void checkSystemBarColors() {
