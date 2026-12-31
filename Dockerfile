@@ -1,5 +1,7 @@
 FROM gradle:9.9.2-jdk17
 
+USER root
+
 # Chaquopy compiles the embedded Python SDK with the matching host interpreter.
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
     /root/.local/bin/uv python install 3.11 && \
