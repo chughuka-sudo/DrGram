@@ -6,6 +6,7 @@ import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.widget.Toast;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -41,6 +42,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
+import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -49,12 +51,14 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.FileLog;
 import org.telegram.ui.ActionBar.ActionBar;
+import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.ActionBar.BackDrawable;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Cells.HeaderCell;
 import org.telegram.ui.Cells.TextCell;
+import org.telegram.ui.Cells.TextSettingsCell;
 import org.telegram.ui.Cells.TextInfoPrivacyCell;
 import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AnimatedTextView;
@@ -75,6 +79,8 @@ import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
 
 import java.util.ArrayList;
+import java.io.File;
+import java.io.FileOutputStream;
 
 public class LiteModeSettingsActivity extends BaseFragment {
 
@@ -97,7 +103,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
     public View createView(Context context) {
         setHasOwnBackground(true);
         simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle(LocaleController.getString(R.string.PowerUsage));
+        simpleActionBar.setTitle(LocaleController.getString(R.string.DrGramModSettings));
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -130,6 +136,15 @@ public class LiteModeSettingsActivity extends BaseFragment {
             }
             final Item item = items.get(position);
 
+            if (item.viewType == VIEW_TYPE_ACTION) {
+                if (item.type == ACTION_TYPE_MOTION_STYLE) {
+                    showMotionStyleDialog();
+                } else if (item.type == ACTION_TYPE_MOTION_THEME) {
+                    applyMotionTheme();
+                }
+                return;
+            }
+
             if (item.viewType == VIEW_TYPE_SWITCH || item.viewType == VIEW_TYPE_CHECKBOX) {
                 if (LiteMode.isPowerSaverApplied()) {
                     restrictBulletin = BulletinFactory.of(this).createSimpleBulletin(new BatteryDrawable(.1f, Color.WHITE, Theme.getColor(Theme.key_dialogSwipeRemove), 1.3f), LocaleController.getString(R.string.LiteBatteryRestricted)).show();
@@ -159,6 +174,10 @@ public class LiteModeSettingsActivity extends BaseFragment {
                 } else if (item.type == SWITCH_TYPE_DRGRAM_MOTION) {
                     boolean enabled = !DrGramMotion.isEnabled();
                     DrGramMotion.setEnabled(enabled);
+                    ((TextCell) view).setChecked(enabled);
+                } else if (item.type == SWITCH_TYPE_PAGE_TRANSITIONS) {
+                    boolean enabled = !DrGramMotion.arePageTransitionsEnabled();
+                    DrGramMotion.setPageTransitionsEnabled(enabled);
                     ((TextCell) view).setChecked(enabled);
                 }
             }
@@ -250,6 +269,18 @@ public class LiteModeSettingsActivity extends BaseFragment {
         oldItems.addAll(items);
 
         items.clear();
+
+        items.add(Item.asHeader(LocaleController.getString(R.string.DrGramMotionHeader)));
+        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramMotionTitle), SWITCH_TYPE_DRGRAM_MOTION));
+        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
+        items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionStyle),
+                getMotionStyleName(), ACTION_TYPE_MOTION_STYLE));
+        items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionTheme),
+                LocaleController.getString(R.string.DrGramMotionThemeAction), ACTION_TYPE_MOTION_THEME));
+        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramPageTransitionsTitle), SWITCH_TYPE_PAGE_TRANSITIONS));
+        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramPageTransitionsInfo)));
+
+        items.add(Item.asHeader(LocaleController.getString(R.string.DrGramPowerSavingHeader)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             items.add(Item.asSlider());
             items.add(Item.asInfo(
@@ -290,8 +321,6 @@ public class LiteModeSettingsActivity extends BaseFragment {
             if (ThanosEffect.supports()) {
                 items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsThanos"), LiteMode.FLAG_CHAT_THANOS));
             }
-            items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramMotionTitle), SWITCH_TYPE_DRGRAM_MOTION));
-            items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
         }
         items.add(Item.asSwitch(R.drawable.msg2_call_earpiece, LocaleController.getString(R.string.LiteOptionsCalls), LiteMode.FLAG_CALLS_ANIMATIONS));
         items.add(Item.asSwitch(R.drawable.msg2_videocall, LocaleController.getString(R.string.LiteOptionsAutoplayVideo), LiteMode.FLAG_AUTOPLAY_VIDEOS));
@@ -303,6 +332,110 @@ public class LiteModeSettingsActivity extends BaseFragment {
         items.add(Item.asInfo(LocaleController.getString("LiteSmoothTransitionsInfo")));
 
         adapter.setItems(oldItems, items);
+    }
+
+    private String getMotionStyleName() {
+        switch (DrGramMotion.getStyle()) {
+            case 0: return LocaleController.getString(R.string.DrGramMotionStyleAos);
+            case 1: return LocaleController.getString(R.string.DrGramMotionStyleCssfx);
+            case 2: return LocaleController.getString(R.string.DrGramMotionStyleHover);
+            case 3: return LocaleController.getString(R.string.DrGramMotionStyleMagic);
+            default: return LocaleController.getString(R.string.DrGramMotionStyleShake);
+        }
+    }
+
+    private void showMotionStyleDialog() {
+        CharSequence[] styles = new CharSequence[] {
+                LocaleController.getString(R.string.DrGramMotionStyleAos),
+                LocaleController.getString(R.string.DrGramMotionStyleCssfx),
+                LocaleController.getString(R.string.DrGramMotionStyleHover),
+                LocaleController.getString(R.string.DrGramMotionStyleMagic),
+                LocaleController.getString(R.string.DrGramMotionStyleShake)
+        };
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.DrGramMotionStyle));
+        builder.setItems(styles, (dialog, which) -> {
+            if (which >= 0 && which < styles.length) {
+                DrGramMotion.setStyle(which);
+                updateItems();
+            }
+        });
+        showDialog(builder.create());
+    }
+
+    private Theme.ThemeInfo writeMotionTheme(String sourceName, String themeName, String data) {
+        File source = new File(ApplicationLoader.getFilesDirFixed(), sourceName);
+        try (FileOutputStream stream = new FileOutputStream(source)) {
+            stream.write(data.getBytes("UTF-8"));
+            stream.flush();
+            Theme.ThemeInfo info = Theme.applyThemeFile(source, themeName, null, false);
+            source.delete();
+            return info;
+        } catch (Exception e) {
+            FileLog.e(e);
+            source.delete();
+            return null;
+        }
+    }
+
+    private void applyMotionTheme() {
+        String lightTheme =
+                "windowBackgroundWhite=#FFF3F6FC\n" +
+                "windowBackgroundGray=#FFE8EDF7\n" +
+                "actionBarDefault=#FFF3F6FC\n" +
+                "actionBarDefaultIcon=#FF263958\n" +
+                "actionBarDefaultTitle=#FF192B46\n" +
+                "actionBarDefaultSubtitle=#FF71829D\n" +
+                "windowBackgroundWhiteBlackText=#FF192B46\n" +
+                "windowBackgroundWhiteGrayText=#FF71829D\n" +
+                "windowBackgroundWhiteGrayText2=#FF71829D\n" +
+                "windowBackgroundWhiteBlueText=#FF5269D8\n" +
+                "windowBackgroundWhiteLinkText=#FF5269D8\n" +
+                "divider=#FFD9E2EF\n" +
+                "chat_inBubble=#FFFFFFFF\n" +
+                "chat_outBubble=#FFDCE9FF\n" +
+                "chat_messageLinkIn=#FF5269D8\n" +
+                "chat_messageLinkOut=#FF5269D8\n" +
+                "chat_serviceBackground=#FFE1EAF8\n" +
+                "chat_serviceText=#FF5C7298\n";
+        String darkTheme =
+                "windowBackgroundWhite=#FF101722\n" +
+                "windowBackgroundGray=#FF0B111A\n" +
+                "actionBarDefault=#FF151F2F\n" +
+                "actionBarDefaultIcon=#FFE6EDFC\n" +
+                "actionBarDefaultTitle=#FFF4F7FF\n" +
+                "actionBarDefaultSubtitle=#FF96A6C1\n" +
+                "windowBackgroundWhiteBlackText=#FFF1F5FD\n" +
+                "windowBackgroundWhiteGrayText=#FF97A7C1\n" +
+                "windowBackgroundWhiteGrayText2=#FF97A7C1\n" +
+                "windowBackgroundWhiteBlueText=#FF9BB0FF\n" +
+                "windowBackgroundWhiteLinkText=#FF9BB0FF\n" +
+                "divider=#FF29374C\n" +
+                "chat_inBubble=#FF202D40\n" +
+                "chat_outBubble=#FF17464A\n" +
+                "chat_messageLinkIn=#FF9BB0FF\n" +
+                "chat_messageLinkOut=#FF81E1D2\n" +
+                "chat_serviceBackground=#FF1C2A3E\n" +
+                "chat_serviceText=#FF98ABC8\n";
+
+        Theme.ThemeInfo light = writeMotionTheme(
+                "doctorgram_motion_light_source.attheme", "DoctorGram Motion", lightTheme
+        );
+        Theme.ThemeInfo dark = writeMotionTheme(
+                "doctorgram_motion_dark_source.attheme", "DoctorGram Motion Night", darkTheme
+        );
+        if (light == null || dark == null) {
+            Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramMotionThemeError), Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        Theme.applyTheme(light, true, false);
+        Theme.applyTheme(dark, true, true);
+        DrGramMotion.setEnabled(true);
+        MessagesController.getGlobalMainSettings().edit().putBoolean("view_animations", true).apply();
+        SharedConfig.setAnimationsEnabled(true);
+        updateItems();
+        Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramMotionThemeApplied), Toast.LENGTH_SHORT).show();
     }
 
     private void updateInfo() {
@@ -357,9 +490,13 @@ public class LiteModeSettingsActivity extends BaseFragment {
     private static final int VIEW_TYPE_SWITCH = 3;
     private static final int VIEW_TYPE_CHECKBOX = 4;
     private static final int VIEW_TYPE_SWITCH2 = 5;
+    private static final int VIEW_TYPE_ACTION = 6;
 
     public static final int SWITCH_TYPE_SMOOTH_TRANSITIONS = 1;
     public static final int SWITCH_TYPE_DRGRAM_MOTION = 2;
+    public static final int SWITCH_TYPE_PAGE_TRANSITIONS = 3;
+    private static final int ACTION_TYPE_MOTION_STYLE = 1;
+    private static final int ACTION_TYPE_MOTION_THEME = 2;
 
     private class Adapter extends AdapterWithDiffUtils {
 
@@ -394,6 +531,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
                 view = new SwitchCell(context);
             } else if (viewType == VIEW_TYPE_SWITCH2) {
                 view = new TextCell(context, 23, false, true, null);
+            } else if (viewType == VIEW_TYPE_ACTION) {
+                view = new TextSettingsCell(context);
             }
             return new RecyclerListView.Holder(view);
         }
@@ -435,7 +574,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     textCell.setTextAndCheck(item.text, animations, false);
                 } else if (item.type == SWITCH_TYPE_DRGRAM_MOTION) {
                     textCell.setTextAndCheck(item.text, DrGramMotion.isEnabled(), false);
+                } else if (item.type == SWITCH_TYPE_PAGE_TRANSITIONS) {
+                    textCell.setTextAndCheck(item.text, DrGramMotion.arePageTransitionsEnabled(), false);
                 }
+            } else if (viewType == VIEW_TYPE_ACTION) {
+                TextSettingsCell actionCell = (TextSettingsCell) holder.itemView;
+                actionCell.setTextAndValue(item.text, item.value, position + 1 < items.size());
             }
         }
 
@@ -454,7 +598,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
 
         @Override
         public boolean isEnabled(RecyclerView.ViewHolder holder) {
-            return holder.getItemViewType() == VIEW_TYPE_CHECKBOX || holder.getItemViewType() == VIEW_TYPE_SWITCH || holder.getItemViewType() == VIEW_TYPE_SWITCH2;
+            return holder.getItemViewType() == VIEW_TYPE_CHECKBOX || holder.getItemViewType() == VIEW_TYPE_SWITCH || holder.getItemViewType() == VIEW_TYPE_SWITCH2 || holder.getItemViewType() == VIEW_TYPE_ACTION;
         }
     }
 
@@ -1044,6 +1188,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
 
     private static class Item extends AdapterWithDiffUtils.Item {
         public CharSequence text;
+        public CharSequence value;
         public int iconResId;
         public int flags;
         public int type;
@@ -1074,6 +1219,11 @@ public class LiteModeSettingsActivity extends BaseFragment {
         public static Item asSwitch(CharSequence text, int type) {
             return new Item(VIEW_TYPE_SWITCH2, text, 0, 0, type);
         }
+        public static Item asAction(CharSequence text, CharSequence value, int type) {
+            Item item = new Item(VIEW_TYPE_ACTION, text, 0, 0, type);
+            item.value = value;
+            return item;
+        }
 
         public int getFlagsCount() {
             return Integer.bitCount(flags);
@@ -1096,17 +1246,20 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     return false;
                 }
             }
-            if (viewType == VIEW_TYPE_SWITCH2) {
+            if (viewType == VIEW_TYPE_SWITCH2 || viewType == VIEW_TYPE_ACTION) {
                 if (item.type != type) {
                     return false;
                 }
+            }
+            if (viewType == VIEW_TYPE_ACTION && !TextUtils.equals(item.value, value)) {
+                return false;
             }
             if (viewType == VIEW_TYPE_SWITCH || viewType == VIEW_TYPE_CHECKBOX) {
                 if (item.flags != flags) {
                     return false;
                 }
             }
-            if (viewType == VIEW_TYPE_HEADER || viewType == VIEW_TYPE_INFO || viewType == VIEW_TYPE_SWITCH || viewType == VIEW_TYPE_CHECKBOX || viewType == VIEW_TYPE_SWITCH2) {
+            if (viewType == VIEW_TYPE_HEADER || viewType == VIEW_TYPE_INFO || viewType == VIEW_TYPE_SWITCH || viewType == VIEW_TYPE_CHECKBOX || viewType == VIEW_TYPE_SWITCH2 || viewType == VIEW_TYPE_ACTION) {
                 if (!TextUtils.equals(item.text, text)) {
                     return false;
                 }

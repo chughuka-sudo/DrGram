@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="DrGramMotionTitle">Анимации DrGram 2.0</string>
-    <string name="DrGramMotionInfo">Новые переходы экранов, списков чатов и сообщений.</string>
+    <string name="DrGramMotionTitle">Включить DrGram Motion</string>
+    <string name="DrGramMotionInfo">Эффекты Motion для новых элементов интерфейса. Переходы между страницами по умолчанию отключены.</string>
+    <string name="DrGramModSettings">Настройки Мода</string>
+    <string name="DrGramModSettingsInfo">Анимации Motion, оформление и энергосбережение.</string>
+    <string name="DrGramMotionHeader">Анимации Motion</string>
+    <string name="DrGramMotionStyle">Стиль анимации Motion</string>
+    <string name="DrGramMotionTheme">Применить полное оформление Motion</string>
+    <string name="DrGramMotionThemeAction">Применить</string>
+    <string name="DrGramMotionThemeApplied">Оформление DoctorGram Motion применено</string>
+    <string name="DrGramMotionThemeError">Не удалось применить оформление DoctorGram Motion.</string>
+    <string name="DrGramPageTransitionsTitle">Анимации переходов страниц</string>
+    <string name="DrGramPageTransitionsInfo">По умолчанию выключены. Включите, чтобы вернуть сдвиг страниц.</string>
+    <string name="DrGramPowerSavingHeader">Энергосбережение Telegram</string>
+    <string name="DrGramMotionStyleAos">AOS — Fade Up</string>
+    <string name="DrGramMotionStyleCssfx">CSSFX — Scale</string>
+    <string name="DrGramMotionStyleHover">Hover.css — Bob</string>
+    <string name="DrGramMotionStyleMagic">Magic.css — Swash</string>
+    <string name="DrGramMotionStyleShake">CSShake — Shake</string>
 </resources>

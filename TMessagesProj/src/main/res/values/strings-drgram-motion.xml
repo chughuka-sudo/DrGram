@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="DrGramMotionTitle">DrGram Motion 2.0</string>
-    <string name="DrGramMotionInfo">Expressive transitions for screens, chat lists and messages.</string>
+    <string name="DrGramMotionTitle">DrGram Motion</string>
+    <string name="DrGramMotionInfo">Motion-inspired effects for newly inserted interface elements. Page transitions stay disabled by default.</string>
+    <string name="DrGramModSettings">Mod Settings</string>
+    <string name="DrGramModSettingsInfo">Motion animations, appearance and power options.</string>
+    <string name="DrGramMotionHeader">Motion animations</string>
+    <string name="DrGramMotionStyle">Motion animation style</string>
+    <string name="DrGramMotionTheme">Apply the full Motion appearance</string>
+    <string name="DrGramMotionThemeAction">Apply</string>
+    <string name="DrGramMotionThemeApplied">DoctorGram Motion appearance applied</string>
+    <string name="DrGramMotionThemeError">Could not apply the DoctorGram Motion appearance.</string>
+    <string name="DrGramPageTransitionsTitle">Page transition animations</string>
+    <string name="DrGramPageTransitionsInfo">Off by default. Turn on to restore sliding page transitions.</string>
+    <string name="DrGramPowerSavingHeader">Telegram power saving</string>
+    <string name="DrGramMotionStyleAos">AOS — Fade Up</string>
+    <string name="DrGramMotionStyleCssfx">CSSFX — Scale</string>
+    <string name="DrGramMotionStyleHover">Hover.css — Bob</string>
+    <string name="DrGramMotionStyleMagic">Magic.css — Swash</string>
+    <string name="DrGramMotionStyleShake">CSShake — Shake</string>
 </resources>

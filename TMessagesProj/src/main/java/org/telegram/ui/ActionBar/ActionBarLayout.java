@@ -2065,7 +2065,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
     public boolean presentFragment(NavigationParams params) {
         BaseFragment fragment = params.fragment;
         boolean removeLast = params.removeLast;
-        boolean forceWithoutAnimation = params.noAnimation;
+        boolean forceWithoutAnimation = params.noAnimation || !DrGramMotion.arePageTransitionsEnabled();
         boolean check = params.checkPresentFromDelegate;
         boolean preview = params.preview;
         ActionBarPopupWindow.ActionBarPopupWindowLayout menu = params.menuView;
@@ -2115,7 +2115,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         if (parentActivity.getCurrentFocus() != null && fragment.hideKeyboardOnShow() && !preview) {
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
-        boolean needAnimation = preview || !forceWithoutAnimation && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true);
+        boolean needAnimation = DrGramMotion.arePageTransitionsEnabled() && (preview || !forceWithoutAnimation && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true));
 
         final BaseFragment currentFragment = !fragmentsStack.isEmpty() ? fragmentsStack.get(fragmentsStack.size() - 1) : null;
 
@@ -2684,7 +2684,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             AndroidUtilities.hideKeyboard(parentActivity.getCurrentFocus());
         }
         setInnerTranslationX(0);
-        boolean needAnimation = !forceNoAnimation && (inPreviewMode || transitionAnimationPreviewMode || animated && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true));
+        boolean needAnimation = DrGramMotion.arePageTransitionsEnabled() && !forceNoAnimation && (inPreviewMode || transitionAnimationPreviewMode || animated && MessagesController.getGlobalMainSettings().getBoolean("view_animations", true));
         final BaseFragment currentFragment = fragmentsStack.get(fragmentsStack.size() - 1);
         BaseFragment previousFragment = null;
         if (fragmentsStack.size() > 1) {
