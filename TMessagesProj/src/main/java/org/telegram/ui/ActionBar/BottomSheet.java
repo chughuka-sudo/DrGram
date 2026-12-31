@@ -2275,7 +2275,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                     currentSheetAnimation.setDuration(DrGramMotion.shouldAnimate() ? 225 : 200);
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                 } else {
-                    currentSheetAnimation.setDuration(duration = 250);
+                    currentSheetAnimation.setDuration(duration = DrGramMotion.shouldAnimate() ? 275 : 250);
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
                 }
                 currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
