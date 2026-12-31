@@ -1,5 +1,12 @@
 FROM gradle:9.9.2-jdk17
 
+# Chaquopy compiles the embedded Python SDK with the matching host interpreter.
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
+    /root/.local/bin/uv python install 3.11 && \
+    PYTHON_BIN="$(/root/.local/bin/uv python find 3.11)" && \
+    ln -sf "$PYTHON_BIN" /usr/local/bin/python3.11 && \
+    python3.11 --version
+
 ENV ANDROID_CMDLINE_TOOLS_VERSION=15859902
 ENV ANDROID_SDK_URL=https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip
 
