@@ -105,7 +105,7 @@ jobs:
           retention-days: 14
 
   publish-release:
-    if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/master' && contains(github.event.head_commit.message, 'Bump DoctorGram to'))
+    if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/master'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -114,7 +114,10 @@ jobs:
       - name: Check out release metadata
         uses: actions/checkout@v4
 
-      - name: Ensure tag matches the app version
+      - name: Determine whether this version needs a release
+        id: release-version
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           APP_VERSION="$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties | head -n1)"
@@ -127,24 +130,43 @@ jobs:
             echo "Release tag $TAG_VERSION must match APP_VERSION_NAME=$APP_VERSION in gradle.properties."
             exit 1
           fi
-          echo "TAG_VERSION=$TAG_VERSION" >> "$GITHUB_ENV"
+          TAG_NAME="v$TAG_VERSION"
+          RELEASE_STATUS="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            -H 'Accept: application/vnd.github+json' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG_NAME")"
+          if [ "$RELEASE_STATUS" = "200" ]; then
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            echo "Release $TAG_NAME already exists; skipping."
+          elif [ "$RELEASE_STATUS" = "404" ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            echo "tag=$TAG_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "GitHub Releases API returned HTTP $RELEASE_STATUS."
+            exit 1
+          fi
 
       - name: Download signed DoctorGram APK
+        if: steps.release-version.outputs.publish == 'true'
         uses: actions/download-artifact@v4
         with:
           name: DoctorGram-${{ github.run_number }}
           path: release-assets
 
       - name: Rename release APK
+        if: steps.release-version.outputs.publish == 'true'
+        env:
+          TAG_NAME: ${{ steps.release-version.outputs.tag }}
         run: |
           test -s release-assets/app.apk
-          mv release-assets/app.apk "release-assets/DoctorGram-v${TAG_VERSION}.apk"
+          mv release-assets/app.apk "release-assets/DoctorGram-${TAG_NAME}.apk"
 
       - name: Publish GitHub release
+        if: steps.release-version.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v${{ env.TAG_VERSION }}
+          tag_name: ${{ steps.release-version.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: DoctorGram v${{ env.TAG_VERSION }}
-          files: release-assets/DoctorGram-v${{ env.TAG_VERSION }}.apk
+          name: DoctorGram ${{ steps.release-version.outputs.tag }}
+          files: release-assets/DoctorGram-${{ steps.release-version.outputs.tag }}.apk
           generate_release_notes: true
