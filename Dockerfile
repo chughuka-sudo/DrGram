@@ -42,10 +42,15 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
     cp -R /home/source/. /home/gradle && \
     cd /home/gradle && \
     gradle --parallel \
+        -PRELEASE_KEY_PASSWORD="${RELEASE_KEY_PASSWORD}" \
+        -PRELEASE_KEY_ALIAS="${RELEASE_KEY_ALIAS}" \
+        -PRELEASE_STORE_PASSWORD="${RELEASE_STORE_PASSWORD}" \
         :TMessagesProj_App:bundleBundleAfatRelease \
         :TMessagesProj_App:assembleAfatRelease \
         :TMessagesProj_AppStandalone:assembleAfatStandalone \
         :TMessagesProj_AppHuawei:assembleAfatRelease --stacktrace && \
+    mkdir -p /home/source/TMessagesProj/build/outputs/apk/doctorgram && \
+    cp /home/gradle/TMessagesProj_App/build/outputs/apk/afat/release/app.apk /home/source/TMessagesProj/build/outputs/apk/doctorgram/app.apk && \
     cp -R /home/gradle/TMessagesProj_App/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
     cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
     cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
