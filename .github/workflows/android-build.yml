@@ -55,7 +55,11 @@ jobs:
           fi
 
           if [ "$RESTORE_OK" != true ]; then
-            echo "RELEASE_KEYSTORE_BASE64 is missing or invalid; using the repository test keystore."
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              echo "A version-tagged release requires a valid RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, and RELEASE_KEY_ALIAS. Refusing to publish with the repository test keystore."
+              exit 1
+            fi
+            echo "RELEASE_KEYSTORE_BASE64 is missing or invalid; using the repository test keystore for this non-release build."
             git show HEAD:TMessagesProj/config/release.keystore > TMessagesProj/config/release.keystore
             RELEASE_STORE_PASSWORD_USED=android
             RELEASE_KEY_ALIAS_USED=androidkey
