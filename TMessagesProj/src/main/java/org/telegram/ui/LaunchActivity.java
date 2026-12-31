@@ -7300,7 +7300,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         checkAppUpdate(false, null);
         AndroidUtilities.runOnUIThread(() -> DrGramUpdateChecker.check(this), 2500);
-        DrGramPluginManager.dispatchEvent("app_resumed", "{}");
+        DrGramPluginManager.initializeAsync(this, "app_resumed", "{}");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

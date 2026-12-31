@@ -55,6 +55,7 @@ public final class DrGramPluginManager {
     });
 
     private static boolean initialized;
+    private static boolean initializationScheduled;
     private static PyObject engine;
 
     private DrGramPluginManager() {
@@ -84,6 +85,27 @@ public final class DrGramPluginManager {
                 return false;
             }
         }
+    }
+
+    public static void initializeAsync(Context context, String eventName, String payloadJson) {
+        Context appContext = context.getApplicationContext();
+        synchronized (LOCK) {
+            if (initialized || initializationScheduled) return;
+            initializationScheduled = true;
+        }
+        IO.execute(() -> {
+            boolean ready = initialize(appContext);
+            synchronized (LOCK) {
+                initializationScheduled = false;
+            }
+            if (ready && eventName != null && !eventName.isEmpty()) {
+                try {
+                    call("emit", eventName, payloadJson == null ? "{}" : payloadJson);
+                } catch (Throwable error) {
+                    FileLog.e(error);
+                }
+            }
+        });
     }
 
     private static String call(String method, Object... args) {
