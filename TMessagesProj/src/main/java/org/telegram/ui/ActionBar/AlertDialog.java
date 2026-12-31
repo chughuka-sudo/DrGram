@@ -77,6 +77,7 @@ import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AttachableDrawable;
 import org.telegram.ui.Components.EffectsTextView;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.DrGramMotion;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
@@ -391,13 +392,16 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         dismissed = false;
         super.show();
         startEnterAnimation();
+        if (DrGramMotion.shouldAnimate()) {
+            DrGramMotion.watchRecyclerViews(containerView);
+        }
         if (progressViewContainer != null && progressViewStyle == ALERT_TYPE_SPINNER) {
             progressViewContainer.setScaleX(0);
             progressViewContainer.setScaleY(0);
             progressViewContainer.animate()
                 .scaleX(1f).scaleY(1f)
-                .setInterpolator(new OvershootInterpolator(1.3f))
-                .setDuration(190)
+                .setInterpolator(new OvershootInterpolator(DrGramMotion.shouldAnimate() ? 1.65f : 1.3f))
+                .setDuration(DrGramMotion.shouldAnimate() ? 230 : 190)
                 .start();
         }
         shownAt = System.currentTimeMillis();
@@ -1874,7 +1878,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
                 window.setDimAmount((float) a.getAnimatedValue());
             }
         });
-        animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
+        animator.setDuration(DrGramMotion.shouldAnimate() ? 270 : WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
         animator.start();
     }
 
@@ -1896,8 +1900,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         AndroidUtilities.cancelRunOnUIThread(exitTimeout);
         cancelWindowAnimation();
         if (!fromExit) {
-            containerView.setScaleX(WINDOW_ANIMATION_SCALE);
-            containerView.setScaleY(WINDOW_ANIMATION_SCALE);
+            final float enterScale = DrGramMotion.shouldAnimate() ? 0.865f : WINDOW_ANIMATION_SCALE;
+            containerView.setScaleX(enterScale);
+            containerView.setScaleY(enterScale);
             windowContentView.setAlpha(0f);
         }
         windowAnimator = createWindowAnimator(1f, 1f);
@@ -1956,17 +1961,20 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
 
     private AnimatorSet createWindowAnimator(float scale, float alpha) {
         // decelerate_quint and decelerate_cubic of the system's animations
-        final Interpolator scaleInterpolator = new DecelerateInterpolator(2.5f);
+        final boolean motionEnabled = DrGramMotion.shouldAnimate();
+        final Interpolator scaleInterpolator = motionEnabled && alpha > 0.5f
+                ? new OvershootInterpolator(0.38f)
+                : new DecelerateInterpolator(2.5f);
         final Interpolator alphaInterpolator = new DecelerateInterpolator(1.5f);
         final ArrayList<Animator> animators = new ArrayList<>();
         final ObjectAnimator scaleX = ObjectAnimator.ofFloat(containerView, View.SCALE_X, containerView.getScaleX(), scale);
         final ObjectAnimator scaleY = ObjectAnimator.ofFloat(containerView, View.SCALE_Y, containerView.getScaleY(), scale);
-        scaleX.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
-        scaleY.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
+        scaleX.setDuration(motionEnabled ? 265 : WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
+        scaleY.setDuration(motionEnabled ? 265 : WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(scaleInterpolator);
         animators.add(scaleX);
         animators.add(scaleY);
         final ObjectAnimator alphaAnimator = ObjectAnimator.ofFloat(windowContentView, View.ALPHA, windowContentView.getAlpha(), alpha);
-        alphaAnimator.setDuration(WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(alphaInterpolator);
+        alphaAnimator.setDuration(motionEnabled ? 185 : WINDOW_ANIMATION_ALPHA_DURATION).setInterpolator(alphaInterpolator);
         animators.add(alphaAnimator);
         final AnimatorSet set = new AnimatorSet();
         set.playTogether(animators);
