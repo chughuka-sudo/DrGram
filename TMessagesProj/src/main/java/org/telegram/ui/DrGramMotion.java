@@ -131,9 +131,46 @@ public final class DrGramMotion {
             }
             int position = recyclerView.getChildAdapterPosition(child);
             if (position >= positionStart && position < end) {
-                animateRow(child, Math.floorMod(position, MOTION_STYLES), sequence++);
+                animateInsertedRow(child, Math.floorMod(position, MOTION_STYLES), sequence++);
             }
         }
+    }
+
+    private static void animateInsertedRow(View row, int style, int index) {
+        row.animate().cancel();
+        row.setPivotX(row.getWidth() * 0.5f);
+        row.setPivotY(row.getHeight() * 0.5f);
+        switch (style) {
+            case 0:
+                row.setScaleX(0.93f);
+                row.setScaleY(0.93f);
+                break;
+            case 1:
+                row.setScaleX(0.955f);
+                row.setScaleY(0.985f);
+                break;
+            case 2:
+                row.setScaleX(0.985f);
+                row.setScaleY(0.94f);
+                break;
+            case 3:
+                row.setScaleX(0.945f);
+                row.setScaleY(0.975f);
+                break;
+            default:
+                row.setScaleX(0.975f);
+                row.setScaleY(0.945f);
+                break;
+        }
+        row.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setStartDelay(Math.min(index * 16L, 96L))
+                .setDuration(240 + (style % 3) * 35L)
+                .setInterpolator(style == 0 || style == 3
+                        ? new OvershootInterpolator(0.7f)
+                        : CubicBezierInterpolator.EASE_OUT_QUINT)
+                .start();
     }
 
     public static void animateListPress(View view, boolean pressed) {
