@@ -8,6 +8,8 @@ import android.util.Log;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
+import org.telegram.ui.DrGramMotion;
+
 public class ButtonBounce {
 
     public View view;
@@ -82,11 +84,11 @@ public class ButtonBounce {
             });
             if (isPressed) {
                 animator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-                animator.setDuration((long) (60 * durationPressMultiplier));
+                animator.setDuration((long) ((DrGramMotion.shouldAnimate() ? 52 : 60) * durationPressMultiplier));
                 animator.setStartDelay(0);
             } else {
-                animator.setInterpolator(new OvershootInterpolator(overshoot));
-                animator.setDuration((long) (350 * durationReleaseMultiplier));
+                animator.setInterpolator(new OvershootInterpolator(DrGramMotion.shouldAnimate() ? Math.max(overshoot, 3.4f) : overshoot));
+                animator.setDuration((long) ((DrGramMotion.shouldAnimate() ? 300 : 350) * durationReleaseMultiplier));
                 animator.setStartDelay(releaseDelay);
             }
             animator.start();
@@ -97,7 +99,7 @@ public class ButtonBounce {
         if (bounceAnimator != null) {
             bounceAnimator.cancel();
         }
-        bounceAnimator = ValueAnimator.ofFloat(.9f, 1f);
+        bounceAnimator = ValueAnimator.ofFloat(DrGramMotion.shouldAnimate() ? .86f : .9f, 1f);
         bounceAnimator.addUpdateListener(anm -> {
             bounceScale = (float) anm.getAnimatedValue();
             invalidate();
@@ -112,7 +114,7 @@ public class ButtonBounce {
                 }
             }
         });
-        bounceAnimator.setDuration(320);
+        bounceAnimator.setDuration(DrGramMotion.shouldAnimate() ? 360 : 320);
         bounceAnimator.setInterpolator(new OvershootInterpolator());
         bounceAnimator.start();
     }

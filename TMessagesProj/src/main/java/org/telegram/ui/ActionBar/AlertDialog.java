@@ -77,6 +77,7 @@ import org.telegram.ui.Components.AnimatedEmojiDrawable;
 import org.telegram.ui.Components.AttachableDrawable;
 import org.telegram.ui.Components.EffectsTextView;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.DrGramMotion;
 import org.telegram.ui.Components.blur3.BlurredBackgroundDrawableViewFactory;
 import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundProviderBuilder;
@@ -391,13 +392,16 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         dismissed = false;
         super.show();
         startEnterAnimation();
+        if (DrGramMotion.shouldAnimate()) {
+            DrGramMotion.watchRecyclerViews(containerView);
+        }
         if (progressViewContainer != null && progressViewStyle == ALERT_TYPE_SPINNER) {
             progressViewContainer.setScaleX(0);
             progressViewContainer.setScaleY(0);
             progressViewContainer.animate()
                 .scaleX(1f).scaleY(1f)
-                .setInterpolator(new OvershootInterpolator(1.3f))
-                .setDuration(190)
+                .setInterpolator(new OvershootInterpolator(DrGramMotion.shouldAnimate() ? 1.65f : 1.3f))
+                .setDuration(DrGramMotion.shouldAnimate() ? 230 : 190)
                 .start();
         }
         shownAt = System.currentTimeMillis();

@@ -79,6 +79,7 @@ import org.telegram.ui.Components.BulletinFactory;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.ItemOptions;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.DrGramMotion;
 import org.telegram.ui.LaunchActivity;
 import org.telegram.utils.glass.BaseFragmentSimpleGlass;
 import org.telegram.utils.glass.GlassEngine;
@@ -1776,6 +1777,9 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             super.show();
         }
         setShowing(true);
+        if (DrGramMotion.shouldAnimate()) {
+            DrGramMotion.watchRecyclerViews(containerView);
+        }
         if (focusable) {
             getWindow().setSoftInputMode(focusableSoftInputMode);
         }
@@ -1928,6 +1932,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             if (useHardwareLayer) {
                 container.setLayerType(View.LAYER_TYPE_HARDWARE, null);
             }
+            final boolean useDrGramMotion = DrGramMotion.shouldAnimate();
+            if (useDrGramMotion) {
+                containerView.setScaleX(0.965f);
+                containerView.setScaleY(0.965f);
+            }
             if (transitionFromRight) {
                 containerView.setTranslationX(dp(48));
                 containerView.setAlpha(0);
@@ -1954,6 +1963,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             ArrayList<Animator> animators = new ArrayList<>();
             animators.add(ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0));
             animators.add(ObjectAnimator.ofFloat(containerView, View.ALPHA, 1f));
+            if (useDrGramMotion) {
+                animators.add(ObjectAnimator.ofFloat(containerView, View.SCALE_X, 1f));
+                animators.add(ObjectAnimator.ofFloat(containerView, View.SCALE_Y, 1f));
+            }
             final ObjectAnimator anim = ObjectAnimator.ofFloat(containerView, View.TRANSLATION_Y, 0);
             anim.addUpdateListener(a -> onContainerViewTranslation());
             animators.add(anim);
@@ -1962,10 +1975,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
             appendOpenAnimator(true, animators);
             currentSheetAnimation.playTogether(animators);
             if (transitionFromRight) {
-                currentSheetAnimation.setDuration(250);
+                currentSheetAnimation.setDuration(useDrGramMotion ? 275 : 250);
                 currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
             } else {
-                currentSheetAnimation.setDuration(openDuration);
+                currentSheetAnimation.setDuration(useDrGramMotion ? openDuration + 35 : openDuration);
                 currentSheetAnimation.setInterpolator(openInterpolator);
             }
             currentSheetAnimation.setStartDelay(waitingKeyboard ? 0 : 20);
@@ -2234,6 +2247,10 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 currentSheetAnimation = new AnimatorSet();
                 ArrayList<Animator> animators = new ArrayList<>();
                 if (containerView != null) {
+                    if (DrGramMotion.shouldAnimate()) {
+                        animators.add(ObjectAnimator.ofFloat(containerView, View.SCALE_X, 0.965f));
+                        animators.add(ObjectAnimator.ofFloat(containerView, View.SCALE_Y, 0.965f));
+                    }
                     if (transitionFromRight) {
                         final ObjectAnimator anim = ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, dp(48));
                         anim.addUpdateListener(a -> onContainerViewTranslation());
@@ -2255,7 +2272,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                 currentSheetAnimation.playTogether(animators);
 
                 if (transitionFromRight) {
-                    currentSheetAnimation.setDuration(200);
+                    currentSheetAnimation.setDuration(DrGramMotion.shouldAnimate() ? 225 : 200);
                     currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                 } else {
                     currentSheetAnimation.setDuration(duration = 250);

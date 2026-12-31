@@ -6,6 +6,8 @@ import android.animation.StateListAnimator;
 import android.view.View;
 import android.view.animation.OvershootInterpolator;
 
+import org.telegram.ui.DrGramMotion;
+
 public class ScaleStateListAnimator {
 
     public static void apply(View view) {
@@ -17,12 +19,17 @@ public class ScaleStateListAnimator {
             return;
         }
 
+        if (DrGramMotion.shouldAnimate()) {
+            scale = Math.min(scale * 1.15f, .17f);
+            tension = Math.max(tension, 2.2f);
+        }
+
         AnimatorSet pressedAnimator = new AnimatorSet();
         pressedAnimator.playTogether(
                 ObjectAnimator.ofFloat(view, View.SCALE_X, 1f - scale),
                 ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f - scale)
         );
-        pressedAnimator.setDuration(80);
+        pressedAnimator.setDuration(DrGramMotion.shouldAnimate() ? 92 : 80);
 
         AnimatorSet defaultAnimator = new AnimatorSet();
         defaultAnimator.playTogether(
@@ -30,7 +37,7 @@ public class ScaleStateListAnimator {
                 ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f)
         );
         defaultAnimator.setInterpolator(new OvershootInterpolator(tension));
-        defaultAnimator.setDuration(350);
+        defaultAnimator.setDuration(DrGramMotion.shouldAnimate() ? 390 : 350);
 
         StateListAnimator scaleStateListAnimator = new StateListAnimator();
 

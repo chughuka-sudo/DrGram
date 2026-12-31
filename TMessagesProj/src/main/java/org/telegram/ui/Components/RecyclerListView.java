@@ -73,6 +73,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.DrGramMotion;
 import org.telegram.ui.Cells.ChatActionCell;
 import org.telegram.ui.Cells.ChatMessageCell;
 import org.telegram.ui.Cells.CollapseTextCell;
@@ -1400,10 +1401,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
     }
 
     protected void onChildPressed(View child, float x, float y, boolean pressed) {
-        if (disableHighlightState || child == null) {
+        if (child == null) {
             return;
         }
-        child.setPressed(pressed);
+        if (!disableHighlightState) {
+            child.setPressed(pressed);
+        }
+        DrGramMotion.animateListPress(child, pressed);
     }
 
     protected boolean allowSelectChildAtPosition(float x, float y) {
@@ -1480,6 +1484,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
             if (pinnedHeader != null && pinnedHeader.getAlpha() == 0) {
                 currentFirst = -1;
                 invalidateViews();
+            }
+            if (DrGramMotion.shouldAnimate() && itemCount > 0) {
+                final int start = positionStart;
+                final int count = itemCount;
+                post(() -> DrGramMotion.animateInsertedItems(RecyclerListView.this, start, count));
             }
         }
 
