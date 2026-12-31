@@ -34,6 +34,7 @@ public class MessageDrawable extends Drawable {
     private Shader gradientShader;
     private int currentBackgroundHeight;
     public Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private static final Paint amoledPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Paint selectedPaint;
     private int currentColor;
     private int currentGradientColor1;
@@ -591,7 +592,7 @@ public class MessageDrawable extends Drawable {
             return;
         }
         Rect bounds = getBounds();
-        if (paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
+        if (!org.telegram.ui.DrGramMotion.isAmoledEnabled() && paintToUse == null && paint.getStyle() == Paint.Style.FILL && gradientShader == null && overrideRoundRadius == 0 && overrideRounding <= 0) {
             Drawable background = getBackgroundDrawable();
             if (background != null) {
                 background.setBounds(bounds);
@@ -649,8 +650,16 @@ public class MessageDrawable extends Drawable {
             generatePath(path, bounds, padding, rad, smallRad, nearRad, top, drawFullBottom, drawFullTop, paintToUse != null);
         }
 
-        canvas.drawPath(path, p);
-        if (gradientShader != null && isSelected && paintToUse == null) {
+        if (org.telegram.ui.DrGramMotion.isAmoledEnabled()) {
+            amoledPaint.setShader(null);
+            amoledPaint.setStyle(Paint.Style.FILL);
+            amoledPaint.setColor(android.graphics.Color.BLACK);
+            amoledPaint.setAlpha(p.getAlpha());
+            canvas.drawPath(path, amoledPaint);
+        } else {
+            canvas.drawPath(path, p);
+        }
+        if (gradientShader != null && isSelected && paintToUse == null && !org.telegram.ui.DrGramMotion.isAmoledEnabled()) {
             int color = getColor(Theme.key_chat_outBubbleGradientSelectedOverlay);
             selectedPaint.setColor(ColorUtils.setAlphaComponent(color, (int) (Color.alpha(color) * alpha / 255f)));
             canvas.drawPath(path, selectedPaint);

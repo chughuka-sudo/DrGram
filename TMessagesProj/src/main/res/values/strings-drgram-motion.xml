@@ -18,4 +18,17 @@
     <string name="DrGramMotionStyleHover">Hover.css — Bob</string>
     <string name="DrGramMotionStyleMagic">Magic.css — Swash</string>
     <string name="DrGramMotionStyleShake">CSShake — Shake</string>
+    <string name="DrGramOutlineTitle">White outlines</string>
+    <string name="DrGramOutlineInfo">Draw a fine white border around interface surfaces, chat rows and message bubbles.</string>
+    <string name="DrGramAmoledTitle">AMOLED black mode</string>
+    <string name="DrGramAmoledInfo">Use pure black for chat wallpaper, message bubbles, panels and cards. White outlines remain visible.</string>
+    <string name="DrGramAmoledError">Could not create the AMOLED theme.</string>
+    <string name="DrGramAmoledEnabled">AMOLED mode enabled</string>
+    <string name="DrGramAmoledDisabled">AMOLED mode disabled; your previous themes were restored.</string>
+    <string name="DrGramAmoledRestoreError">Could not restore the previous themes. They have not been changed.</string>
+    <string name="DrGramUpdateTitle">DoctorGram update available</string>
+    <string name="DrGramUpdateMessage">Version %1$s is available. Installed version: %2$s.\n\n%3$s</string>
+    <string name="DrGramUpdateNoChangelog">Open the release page to view the changes.</string>
+    <string name="DrGramUpdateNow">Update</string>
+    <string name="DrGramUpdateLater">Later</string>
 </resources>

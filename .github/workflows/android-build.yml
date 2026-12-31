@@ -3,6 +3,7 @@ name: Android build
 on:
   push:
     branches: [master]
+    tags: ['v*']
   pull_request:
     branches: [master]
   workflow_dispatch:
@@ -98,3 +99,42 @@ jobs:
           path: TMessagesProj/build/outputs/apk/doctorgram/app.apk
           if-no-files-found: error
           retention-days: 14
+
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release metadata
+        uses: actions/checkout@v4
+
+      - name: Ensure tag matches the app version
+        shell: bash
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          APP_VERSION="$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties | head -n1)"
+          if [ "$TAG_VERSION" != "$APP_VERSION" ]; then
+            echo "Release tag $TAG_VERSION must match APP_VERSION_NAME=$APP_VERSION in gradle.properties."
+            exit 1
+          fi
+
+      - name: Download signed DoctorGram APK
+        uses: actions/download-artifact@v4
+        with:
+          name: DoctorGram-${{ github.run_number }}
+          path: release-assets
+
+      - name: Rename release APK
+        run: |
+          test -s release-assets/app.apk
+          mv release-assets/app.apk "release-assets/DoctorGram-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: DoctorGram ${{ github.ref_name }}
+          files: release-assets/DoctorGram-${{ github.ref_name }}.apk
+          generate_release_notes: true

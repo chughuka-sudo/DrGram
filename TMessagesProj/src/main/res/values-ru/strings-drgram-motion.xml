@@ -18,4 +18,17 @@
     <string name="DrGramMotionStyleHover">Hover.css — Bob</string>
     <string name="DrGramMotionStyleMagic">Magic.css — Swash</string>
     <string name="DrGramMotionStyleShake">CSShake — Shake</string>
+    <string name="DrGramOutlineTitle">Белая обводка</string>
+    <string name="DrGramOutlineInfo">Тонкая белая рамка вокруг элементов интерфейса, строк чатов и пузырей сообщений.</string>
+    <string name="DrGramAmoledTitle">AMOLED — чёрный режим</string>
+    <string name="DrGramAmoledInfo">Чистый чёрный цвет для обоев чата, сообщений, панелей и карточек. Белая обводка остаётся видимой.</string>
+    <string name="DrGramAmoledError">Не удалось создать AMOLED-тему.</string>
+    <string name="DrGramAmoledEnabled">AMOLED-режим включён</string>
+    <string name="DrGramAmoledDisabled">AMOLED-режим выключен. Предыдущие темы восстановлены.</string>
+    <string name="DrGramAmoledRestoreError">Не удалось восстановить предыдущие темы. Они не изменены.</string>
+    <string name="DrGramUpdateTitle">Доступно обновление DoctorGram</string>
+    <string name="DrGramUpdateMessage">Доступна версия %1$s. Установлена версия: %2$s.\n\n%3$s</string>
+    <string name="DrGramUpdateNoChangelog">Откройте страницу релиза, чтобы посмотреть изменения.</string>
+    <string name="DrGramUpdateNow">Обновить</string>
+    <string name="DrGramUpdateLater">Позже</string>
 </resources>

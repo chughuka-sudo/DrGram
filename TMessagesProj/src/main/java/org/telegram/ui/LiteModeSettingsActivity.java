@@ -179,6 +179,15 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     boolean enabled = !DrGramMotion.arePageTransitionsEnabled();
                     DrGramMotion.setPageTransitionsEnabled(enabled);
                     ((TextCell) view).setChecked(enabled);
+                } else if (item.type == SWITCH_TYPE_WHITE_OUTLINE) {
+                    boolean enabled = !DrGramOutline.isEnabled();
+                    DrGramOutline.setEnabled(enabled);
+                    ((TextCell) view).setChecked(enabled);
+                } else if (item.type == SWITCH_TYPE_AMOLED) {
+                    boolean enabled = !DrGramMotion.isAmoledEnabled();
+                    if (setAmoledMode(enabled)) {
+                        ((TextCell) view).setChecked(enabled);
+                    }
                 }
             }
             GlassEngine.getCurrentGlassSettings();
@@ -273,6 +282,10 @@ public class LiteModeSettingsActivity extends BaseFragment {
         items.add(Item.asHeader(LocaleController.getString(R.string.DrGramMotionHeader)));
         items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramMotionTitle), SWITCH_TYPE_DRGRAM_MOTION));
         items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
+        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramOutlineTitle), SWITCH_TYPE_WHITE_OUTLINE));
+        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramOutlineInfo)));
+        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramAmoledTitle), SWITCH_TYPE_AMOLED));
+        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramAmoledInfo)));
         items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionStyle),
                 getMotionStyleName(), ACTION_TYPE_MOTION_STYLE));
         items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionTheme),
@@ -438,6 +451,137 @@ public class LiteModeSettingsActivity extends BaseFragment {
         Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramMotionThemeApplied), Toast.LENGTH_SHORT).show();
     }
 
+    private String buildAmoledTheme() {
+        StringBuilder data = new StringBuilder();
+        String[] blackKeys = {
+                "windowBackgroundWhite", "windowBackgroundGray", "windowBackgroundGrayShadow", "graySection",
+                "dialogBackground", "dialogBackgroundGray", "dialogTopBackground", "dialogSearchBackground",
+                "dialogFloatingButton", "dialogFloatingButtonPressed", "dialogShadowLine",
+                "actionBarDefault", "actionBarActionModeDefault", "actionBarDefaultSubmenuBackground",
+                "actionBarDefaultArchived", "actionBarBrowser",
+                "chats_menuBackground", "chats_archiveBackground", "chats_archivePinBackground",
+                "chats_menuTopBackground", "chats_menuTopBackgroundCats", "chats_tabUnreadActiveBackground",
+                "chats_tabUnreadUnactiveBackground",
+                "chat_compact_background", "chat_compact_backgroundGradient", "chat_compact_outBackground",
+                "chat_compact_outReplyBackground", "chat_compact_reactionBackground", "chat_compact_reactionBackgroundSelected",
+                "chat_inBubble", "chat_inBubbleSelected", "chat_inBubbleSelectedOverlay", "chat_inBubbleShadow",
+                "chat_outBubble", "chat_outBubbleGradient", "chat_outBubbleGradient2", "chat_outBubbleGradient3",
+                "chat_outBubbleGradientAnimated", "chat_outBubbleGradientSelectedOverlay", "chat_outBubbleSelected",
+                "chat_outBubbleSelectedOverlay", "chat_outBubbleShadow",
+                "chat_serviceBackground", "chat_serviceBackgroundSelected", "chat_serviceBackgroundSelector",
+                "chat_mediaTimeBackground", "chat_selectedBackground", "chat_inFileBackground", "chat_outFileBackground",
+                "chat_inFileBackgroundSelected", "chat_outFileBackgroundSelected", "chat_inCodeBackground",
+                "chat_outCodeBackground", "chat_inArticleCodeBackground", "chat_outArticleCodeBackground",
+                "chat_messagePanelBackground", "chat_messagePanelShadow", "chat_topPanelBackground",
+                "chat_emojiPanelBackground", "chat_emojiSearchBackground", "chat_botKeyboardButtonBackground",
+                "chat_botKeyboardButtonBackgroundPressed", "chat_attachPhotoBackground", "chat_attachAudioBackground",
+                "chat_attachContactBackground", "chat_attachLocationBackground", "chat_attachPollBackground",
+                "chat_inReactionButtonBackground", "chat_outReactionButtonBackground",
+                "profile_actionBackground", "profile_actionPressedBackground", "profile_tabSelector",
+                "featuredStickers_addButton", "featuredStickers_addButton2", "featuredStickers_addButtonPressed",
+                "buttonNeutral", "windowBackgroundWhiteBlueButton", "inappPlayerBackground",
+                "player_background", "voipgroup_dialogBackground", "voipgroup_listViewBackground",
+                "voipgroup_listViewBackgroundUnscrolled", "chat_wallpaper", "chat_wallpaper_gradient_to",
+                "key_chat_wallpaper_gradient_to2", "key_chat_wallpaper_gradient_to3", "windowBackgroundWhiteLinkSelection"
+        };
+        String[] whiteKeys = {
+                "windowBackgroundWhiteBlackText", "windowBackgroundWhiteGrayIcon",
+                "windowBackgroundWhiteBlueText", "windowBackgroundWhiteBlueText2", "windowBackgroundWhiteBlueText3",
+                "windowBackgroundWhiteBlueText4", "windowBackgroundWhiteBlueText5", "windowBackgroundWhiteBlueText6",
+                "windowBackgroundWhiteBlueText7", "windowBackgroundWhiteBlueIcon", "windowBackgroundWhiteBlueHeader",
+                "windowBackgroundWhiteGreenText", "windowBackgroundWhiteGreenText2", "windowBackgroundWhiteValueText",
+                "windowBackgroundWhiteLinkText", "dialogTextBlack", "dialogTextBlue", "dialogTextBlue2",
+                "dialogTextBlue4", "dialogButton", "dialogIcon",
+                "actionBarDefaultIcon", "actionBarDefaultTitle", "actionBarDefaultSearch",
+                "actionBarDefaultSubmenuItem", "actionBarDefaultSubmenuItemIcon", "actionBarTabActiveText",
+                "actionBarTabLine", "chats_menuItemText", "chats_menuName",
+                "chat_messageTextIn", "chat_messageTextOut", "chat_messageLinkIn", "chat_messageLinkOut",
+                "chat_serviceText", "chat_serviceLink", "chat_serviceIcon", "chat_messagePanelText",
+                "chat_messagePanelCursor", "chat_messagePanelIcons", "chat_messagePanelSend", "chat_topPanelClose",
+                "chat_topPanelLine", "chat_topPanelTitle", "chat_botButtonText", "chat_outReactionButtonText",
+                "chat_inReactionButtonText", "profile_title", "profile_actionIcon", "profile_tabSelectedText",
+                "profile_tabSelectedLine", "featuredStickers_buttonText", "buttonNeutralText",
+                "player_button", "player_buttonActive"
+        };
+        String[] grayKeys = {
+                "windowBackgroundWhiteGrayText", "windowBackgroundWhiteGrayText2", "windowBackgroundWhiteGrayText3",
+                "windowBackgroundWhiteGrayText4", "windowBackgroundWhiteGrayText5", "windowBackgroundWhiteGrayText6",
+                "windowBackgroundWhiteGrayText7", "windowBackgroundWhiteGrayText8", "windowBackgroundWhiteHintText",
+                "dialogTextGray", "dialogTextGray2", "dialogTextGray3", "dialogTextGray4", "dialogTextHint",
+                "actionBarDefaultSubtitle", "actionBarTabUnactiveText", "chat_messagePanelHint",
+                "profile_status", "profile_tabText", "chats_menuPhone"
+        };
+        for (String key : blackKeys) data.append(key).append("=#FF000000\n");
+        for (String key : whiteKeys) data.append(key).append("=#FFFFFFFF\n");
+        for (String key : grayKeys) data.append(key).append("=#FF929292\n");
+        data.append("divider=#FF000000\n");
+        data.append("chat_wallpaper_gradient_rotation=45\n");
+        return data.toString();
+    }
+
+    private boolean setAmoledMode(boolean enabled) {
+        SharedPreferences preferences = MessagesController.getGlobalMainSettings();
+        final String originalDayKey = "drgram_amoled_original_day_theme";
+        final String originalNightKey = "drgram_amoled_original_night_theme";
+        final String originalNightState = "drgram_amoled_original_was_night";
+
+        if (enabled) {
+            if (!DrGramMotion.isAmoledEnabled()) {
+                Theme.ThemeInfo dayTheme = Theme.getCurrentTheme();
+                Theme.ThemeInfo nightTheme = Theme.getCurrentNightTheme() != null ? Theme.getCurrentNightTheme() : dayTheme;
+                if (dayTheme != null && nightTheme != null) {
+                    preferences.edit()
+                            .putString(originalDayKey, dayTheme.getKey())
+                            .putString(originalNightKey, nightTheme.getKey())
+                            .putBoolean(originalNightState, Theme.isCurrentThemeNight())
+                            .apply();
+                }
+            }
+
+            String palette = buildAmoledTheme();
+            Theme.ThemeInfo dayTheme = writeMotionTheme(
+                    "doctorgram_amoled_day_source.attheme", "DoctorGram AMOLED", palette
+            );
+            Theme.ThemeInfo nightTheme = writeMotionTheme(
+                    "doctorgram_amoled_night_source.attheme", "DoctorGram AMOLED Night", palette
+            );
+            if (dayTheme == null || nightTheme == null) {
+                Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramAmoledError), Toast.LENGTH_LONG).show();
+                return false;
+            }
+
+            boolean restoreNight = preferences.getBoolean(originalNightState, false);
+            Theme.applyTheme(dayTheme, true, false);
+            Theme.setCurrentNightTheme(nightTheme);
+            if (restoreNight) Theme.applyTheme(nightTheme, true, true);
+            DrGramMotion.setAmoledEnabled(true);
+            Theme.reloadWallpaper(true);
+            Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramAmoledEnabled), Toast.LENGTH_SHORT).show();
+        } else {
+            String dayKey = preferences.getString(originalDayKey, null);
+            String nightKey = preferences.getString(originalNightKey, null);
+            Theme.ThemeInfo dayTheme = TextUtils.isEmpty(dayKey) ? null : Theme.getTheme(dayKey);
+            Theme.ThemeInfo nightTheme = TextUtils.isEmpty(nightKey) ? null : Theme.getTheme(nightKey);
+            if (dayTheme == null) {
+                Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramAmoledRestoreError), Toast.LENGTH_LONG).show();
+                return false;
+            }
+            if (nightTheme == null) nightTheme = dayTheme;
+
+            boolean restoreNight = preferences.getBoolean(originalNightState, false);
+            Theme.applyTheme(dayTheme, true, false);
+            Theme.setCurrentNightTheme(nightTheme);
+            if (restoreNight) Theme.applyTheme(nightTheme, true, true);
+            DrGramMotion.setAmoledEnabled(false);
+            preferences.edit().remove(originalDayKey).remove(originalNightKey).remove(originalNightState).apply();
+            Theme.reloadWallpaper(true);
+            Toast.makeText(getContext(), LocaleController.getString(R.string.DrGramAmoledDisabled), Toast.LENGTH_SHORT).show();
+        }
+
+        updateItems();
+        return true;
+    }
+
     private void updateInfo() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
             return;
@@ -495,6 +639,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
     public static final int SWITCH_TYPE_SMOOTH_TRANSITIONS = 1;
     public static final int SWITCH_TYPE_DRGRAM_MOTION = 2;
     public static final int SWITCH_TYPE_PAGE_TRANSITIONS = 3;
+    public static final int SWITCH_TYPE_WHITE_OUTLINE = 4;
+    public static final int SWITCH_TYPE_AMOLED = 5;
     private static final int ACTION_TYPE_MOTION_STYLE = 1;
     private static final int ACTION_TYPE_MOTION_THEME = 2;
 
@@ -576,6 +722,10 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     textCell.setTextAndCheck(item.text, DrGramMotion.isEnabled(), false);
                 } else if (item.type == SWITCH_TYPE_PAGE_TRANSITIONS) {
                     textCell.setTextAndCheck(item.text, DrGramMotion.arePageTransitionsEnabled(), false);
+                } else if (item.type == SWITCH_TYPE_WHITE_OUTLINE) {
+                    textCell.setTextAndCheck(item.text, DrGramOutline.isEnabled(), false);
+                } else if (item.type == SWITCH_TYPE_AMOLED) {
+                    textCell.setTextAndCheck(item.text, DrGramMotion.isAmoledEnabled(), false);
                 }
             } else if (viewType == VIEW_TYPE_ACTION) {
                 TextSettingsCell actionCell = (TextSettingsCell) holder.itemView;

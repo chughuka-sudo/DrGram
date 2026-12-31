@@ -28,6 +28,7 @@ public final class DrGramMotion {
     private static final String PREFERENCE_KEY = "drgram_motion_v2";
     private static final String MOTION_STYLE_KEY = "drgram_motion_style_v1";
     private static final String PAGE_TRANSITIONS_KEY = "drgram_page_transitions_v1";
+    private static final String AMOLED_KEY = "drgram_amoled_mode_v1";
     private static final int MOTION_STYLES = 5;
     private static final WeakHashMap<RecyclerView, RecyclerView.Adapter<?>> WATCHED_ADAPTERS = new WeakHashMap<>();
     private static final WeakHashMap<RecyclerView, RecyclerView.AdapterDataObserver> WATCHED_OBSERVERS = new WeakHashMap<>();
@@ -67,6 +68,14 @@ public final class DrGramMotion {
                 .edit()
                 .putBoolean(PAGE_TRANSITIONS_KEY, enabled)
                 .apply();
+    }
+
+    public static boolean isAmoledEnabled() {
+        return MessagesController.getGlobalMainSettings().getBoolean(AMOLED_KEY, false);
+    }
+
+    public static void setAmoledEnabled(boolean enabled) {
+        MessagesController.getGlobalMainSettings().edit().putBoolean(AMOLED_KEY, enabled).apply();
     }
 
     public static boolean shouldAnimate() {
@@ -233,5 +242,6 @@ public final class DrGramMotion {
      */
     public static void onFragmentVisible(View root, String screenName) {
         watchRecyclerViews(root);
+        DrGramOutline.onFragmentVisible(root);
     }
 }

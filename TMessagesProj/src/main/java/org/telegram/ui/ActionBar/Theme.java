@@ -9522,6 +9522,9 @@ public class Theme {
     }
 
     public static Drawable getThemedWallpaper(boolean thumb, View ownerView) {
+        if (org.telegram.ui.DrGramMotion.isAmoledEnabled()) {
+            return new ColorDrawable(Color.BLACK);
+        }
         int backgroundColor = currentColors.get(key_chat_wallpaper);
         File file = null;
         int offset = 0;
