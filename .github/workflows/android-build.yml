@@ -30,10 +30,31 @@ jobs:
         if: github.event_name != 'pull_request'
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+        shell: bash
         run: |
           test -n "$RELEASE_KEYSTORE_BASE64" || { echo "Missing RELEASE_KEYSTORE_BASE64 secret"; exit 1; }
-          printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > TMessagesProj/config/release.keystore
+          test -n "$RELEASE_STORE_PASSWORD" || { echo "Missing RELEASE_STORE_PASSWORD secret"; exit 1; }
+
+          # Remove whitespace and accept URL-safe Base64 as well.
+          KEY_B64="$(printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | tr '_-' '/+')"
+          case $((${#KEY_B64} % 4)) in
+            0) ;;
+            2) KEY_B64="${KEY_B64}==" ;;
+            3) KEY_B64="${KEY_B64}=" ;;
+            *) echo "Invalid Base64 length in RELEASE_KEYSTORE_BASE64"; exit 1 ;;
+          esac
+
+          mkdir -p TMessagesProj/config
+          printf '%s' "$KEY_B64" | base64 --decode > TMessagesProj/config/release.keystore
           chmod 600 TMessagesProj/config/release.keystore
+          test -s TMessagesProj/config/release.keystore || { echo "Decoded keystore is empty"; exit 1; }
+
+          if ! keytool -list -keystore TMessagesProj/config/release.keystore -storepass "$RELEASE_STORE_PASSWORD" >/dev/null 2>&1; then
+            echo "Decoded keystore is not readable with RELEASE_STORE_PASSWORD"
+            exit 1
+          fi
+          echo "Release keystore decoded and validated."
 
       - name: Build Android toolchain image
         run: docker build --tag drgram-android-builder .
