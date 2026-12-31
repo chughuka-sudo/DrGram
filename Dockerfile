@@ -37,7 +37,6 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
     mkdir -p /home/gradle/TMessagesProj/build/outputs/bundle && \
     mkdir -p /home/source/TMessagesProj/build/outputs/native-debug-symbols && \
     mkdir -p /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_App \
-             /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppHuawei \
              /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppStandalone && \
     cp -R /home/source/. /home/gradle && \
     cd /home/gradle && \
@@ -47,14 +46,11 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
         -PRELEASE_STORE_PASSWORD="${RELEASE_STORE_PASSWORD}" \
         :TMessagesProj_App:bundleBundleAfatRelease \
         :TMessagesProj_App:assembleAfatRelease \
-        :TMessagesProj_AppStandalone:assembleAfatStandalone \
-        :TMessagesProj_AppHuawei:assembleAfatRelease --stacktrace && \
+        :TMessagesProj_AppStandalone:assembleAfatStandalone --stacktrace && \
     mkdir -p /home/source/TMessagesProj/build/outputs/apk/doctorgram && \
     cp /home/gradle/TMessagesProj_App/build/outputs/apk/afat/release/app.apk /home/source/TMessagesProj/build/outputs/apk/doctorgram/app.apk && \
     cp -R /home/gradle/TMessagesProj_App/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
-    cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
     cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
     cp -R /home/gradle/TMessagesProj_App/build/outputs/bundle/. /home/source/TMessagesProj/build/outputs/bundle && \
     cp -R /home/gradle/TMessagesProj_App/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_App && \
-    cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppHuawei && \
     cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/mapping/. /home/source/TMessagesProj/build/outputs/mapping/TMessagesProj_AppStandalone
