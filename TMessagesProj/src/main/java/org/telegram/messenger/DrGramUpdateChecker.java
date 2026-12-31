@@ -17,6 +17,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.lang.ref.WeakReference;
+import android.widget.Toast;
 
 public final class DrGramUpdateChecker {
 
@@ -25,6 +26,33 @@ public final class DrGramUpdateChecker {
     private static final long CHECK_INTERVAL = 6L * 60L * 60L * 1000L;
 
     private DrGramUpdateChecker() {
+    }
+
+    public static void checkNow(Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed() || ApplicationLoader.isStandaloneBuild()) return;
+        Thread thread = new Thread(() -> {
+            ReleaseInfo release = fetchLatestRelease();
+            AndroidUtilities.runOnUIThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (release == null) {
+                    Toast.makeText(activity, LocaleController.getString(R.string.DrGramUpdateNoRelease), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (!release.hasApk) {
+                    Toast.makeText(activity, LocaleController.getString(R.string.DrGramUpdateNoApk), Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String installedVersion = getInstalledVersion(activity);
+                if (compareVersions(release.tag, installedVersion) <= 0) {
+                    Toast.makeText(activity, LocaleController.getString(R.string.DrGramUpdateUpToDate), Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                showUpdateDialog(activity, release, installedVersion);
+                activity.getSharedPreferences(PREFS, Activity.MODE_PRIVATE).edit().putString("notified_tag", release.tag).apply();
+            });
+        }, "DoctorGram-Manual-Update-Check");
+        thread.setDaemon(true);
+        thread.start();
     }
 
     public static void check(Activity activity) {
@@ -48,7 +76,7 @@ public final class DrGramUpdateChecker {
                 SharedPreferences prefs = target.getSharedPreferences(PREFS, Activity.MODE_PRIVATE);
                 if (release.tag.equals(prefs.getString("notified_tag", ""))) return;
                 String installedVersion = getInstalledVersion(target);
-                if (compareVersions(release.tag, installedVersion) <= 0) return;
+                if (!release.hasApk || compareVersions(release.tag, installedVersion) <= 0) return;
                 showUpdateDialog(target, release, installedVersion);
                 prefs.edit().putString("notified_tag", release.tag).apply();
             });
@@ -79,10 +107,11 @@ public final class DrGramUpdateChecker {
             String releaseUrl = json.optString("html_url", "");
             if (TextUtils.isEmpty(tag) || TextUtils.isEmpty(releaseUrl)) return null;
             String downloadUrl = findApkAsset(json.optJSONArray("assets"));
-            if (TextUtils.isEmpty(downloadUrl)) downloadUrl = releaseUrl;
+            boolean hasApk = !TextUtils.isEmpty(downloadUrl);
+            if (!hasApk) downloadUrl = releaseUrl;
             String changelog = json.optString("body", "");
             if (changelog.length() > 1400) changelog = changelog.substring(0, 1400).trim() + "…";
-            return new ReleaseInfo(tag, downloadUrl, changelog);
+            return new ReleaseInfo(tag, downloadUrl, changelog, hasApk);
         } catch (Exception e) {
             FileLog.e(e);
             return null;
@@ -156,10 +185,12 @@ public final class DrGramUpdateChecker {
         final String tag;
         final String downloadUrl;
         final String changelog;
-        ReleaseInfo(String tag, String downloadUrl, String changelog) {
+        final boolean hasApk;
+        ReleaseInfo(String tag, String downloadUrl, String changelog, boolean hasApk) {
             this.tag = tag;
             this.downloadUrl = downloadUrl;
             this.changelog = changelog;
+            this.hasApk = hasApk;
         }
     }
 }

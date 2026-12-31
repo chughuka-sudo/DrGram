@@ -115,6 +115,7 @@ import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.ContactsLoadingObserver;
 import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.DrGramUpdateChecker;
+import org.telegram.messenger.DrGramPluginManager;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.FingerprintController;
@@ -7299,6 +7300,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         }
         checkAppUpdate(false, null);
         AndroidUtilities.runOnUIThread(() -> DrGramUpdateChecker.check(this), 2500);
+        DrGramPluginManager.dispatchEvent("app_resumed", "{}");
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ApplicationLoader.canDrawOverlays = Settings.canDrawOverlays(this);

@@ -43,6 +43,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.DrGramUpdateChecker;
 import org.telegram.messenger.LiteMode;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
@@ -141,6 +142,10 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     showMotionStyleDialog();
                 } else if (item.type == ACTION_TYPE_MOTION_THEME) {
                     applyMotionTheme();
+                } else if (item.type == ACTION_TYPE_PLUGIN_MANAGER) {
+                    presentFragment(new DrGramPluginsActivity());
+                } else if (item.type == ACTION_TYPE_APP_UPDATE) {
+                    DrGramUpdateChecker.checkNow(getParentActivity());
                 }
                 return;
             }
@@ -292,6 +297,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
                 LocaleController.getString(R.string.DrGramMotionThemeAction), ACTION_TYPE_MOTION_THEME));
         items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramPageTransitionsTitle), SWITCH_TYPE_PAGE_TRANSITIONS));
         items.add(Item.asInfo(LocaleController.getString(R.string.DrGramPageTransitionsInfo)));
+
+        items.add(Item.asHeader(LocaleController.getString(R.string.DrGramPluginsHeader)));
+        items.add(Item.asAction(LocaleController.getString(R.string.DrGramPluginsTitle),
+                LocaleController.getString(R.string.DrGramPluginsOpen), ACTION_TYPE_PLUGIN_MANAGER));
+        items.add(Item.asAction(LocaleController.getString(R.string.DrGramUpdateButton),
+                LocaleController.getString(R.string.DrGramUpdateCheckAction), ACTION_TYPE_APP_UPDATE));
 
         items.add(Item.asHeader(LocaleController.getString(R.string.DrGramPowerSavingHeader)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -653,6 +664,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
     public static final int SWITCH_TYPE_AMOLED = 5;
     private static final int ACTION_TYPE_MOTION_STYLE = 1;
     private static final int ACTION_TYPE_MOTION_THEME = 2;
+    private static final int ACTION_TYPE_PLUGIN_MANAGER = 3;
+    private static final int ACTION_TYPE_APP_UPDATE = 4;
 
     private class Adapter extends AdapterWithDiffUtils {
 

@@ -1,0 +1,25 @@
+from base_plugin import BasePlugin
+from ui.settings import Header, Switch
+
+__id__ = "hello_world"
+__name__ = "Hello World"
+__description__ = "A minimal DoctorGram plugin example"
+__author__ = "DoctorGram"
+__version__ = "1.0.0"
+__category__ = "Examples"
+__app_version__ = ">=13.4.6"
+__sdk_version__ = ">=1.0.0"
+
+
+class HelloWorldPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_hook("app_resumed", self.on_app_resumed)
+
+    def on_app_resumed(self, event):
+        self.log("App resumed")
+
+    def create_settings(self):
+        return [
+            Header("Example settings"),
+            Switch("enabled", "Enable example", default=True),
+        ]

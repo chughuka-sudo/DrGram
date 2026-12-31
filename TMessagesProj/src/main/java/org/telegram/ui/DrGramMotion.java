@@ -249,5 +249,8 @@ public final class DrGramMotion {
     public static void onFragmentVisible(View root, String screenName) {
         watchRecyclerViews(root);
         DrGramOutline.onFragmentVisible(root);
+        org.telegram.messenger.DrGramPluginManager.dispatchEvent(
+                "fragment_visible", "{\"screen\":\"" + screenName + "\"}"
+        );
     }
 }
