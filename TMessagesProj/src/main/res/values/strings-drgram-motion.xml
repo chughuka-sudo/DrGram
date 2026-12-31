@@ -39,7 +39,7 @@
     <string name="DrGramUpdateNoRelease">No public DoctorGram release has been published yet.</string>
     <string name="DrGramUpdateNoApk">A release exists, but GitHub does not contain an APK yet.</string>
     <string name="DrGramUpdateUpToDate">DoctorGram is up to date.</string>
-    <string name="DrGramPluginsSecurity">Python plugins run inside DoctorGram with the app's permissions. Install only code from authors and repositories you trust.</string>
+    <string name="DrGramPluginsSecurity">Python plugins run inside DoctorGram with the same permissions as the app. Install only code from authors and repositories you trust.</string>
     <string name="DrGramPluginsInstall">Install plugin from HTTPS link</string>
     <string name="DrGramPluginsInstallInfo">Install a .plugin Python file (maximum 2 MB).</string>
     <string name="DrGramPluginsAddRepository">Add Git repository</string>
