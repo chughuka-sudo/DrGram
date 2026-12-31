@@ -519,6 +519,14 @@ public class LiteModeSettingsActivity extends BaseFragment {
         return data.toString();
     }
 
+    private void persistAmoledThemePair(Theme.ThemeInfo dayTheme, Theme.ThemeInfo nightTheme) {
+        ApplicationLoader.applicationContext.getSharedPreferences("themeconfig", Context.MODE_PRIVATE)
+                .edit()
+                .putString("lastDayTheme", dayTheme.getKey())
+                .putString("lastDarkTheme", nightTheme.getKey())
+                .apply();
+    }
+
     private boolean setAmoledMode(boolean enabled) {
         SharedPreferences preferences = MessagesController.getGlobalMainSettings();
         final String originalDayKey = "drgram_amoled_original_day_theme";
@@ -553,6 +561,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
             boolean restoreNight = preferences.getBoolean(originalNightState, false);
             Theme.applyTheme(dayTheme, true, false);
             Theme.setCurrentNightTheme(nightTheme);
+            persistAmoledThemePair(dayTheme, nightTheme);
             if (restoreNight) Theme.applyTheme(nightTheme, true, true);
             DrGramMotion.setAmoledEnabled(true);
             Theme.reloadWallpaper(true);
@@ -571,6 +580,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
             boolean restoreNight = preferences.getBoolean(originalNightState, false);
             Theme.applyTheme(dayTheme, true, false);
             Theme.setCurrentNightTheme(nightTheme);
+            persistAmoledThemePair(dayTheme, nightTheme);
             if (restoreNight) Theme.applyTheme(nightTheme, true, true);
             DrGramMotion.setAmoledEnabled(false);
             preferences.edit().remove(originalDayKey).remove(originalNightKey).remove(originalNightState).apply();
