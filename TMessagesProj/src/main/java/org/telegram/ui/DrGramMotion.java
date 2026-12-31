@@ -70,6 +70,12 @@ public final class DrGramMotion {
                 .apply();
     }
 
+    public static float navigationInterpolation(float progress, boolean opening) {
+        return opening
+                ? new OvershootInterpolator(0.42f).getInterpolation(progress)
+                : CubicBezierInterpolator.EASE_OUT_QUINT.getInterpolation(progress);
+    }
+
     public static boolean isAmoledEnabled() {
         return MessagesController.getGlobalMainSettings().getBoolean(AMOLED_KEY, false);
     }
