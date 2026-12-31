@@ -1,0 +1,47 @@
+name: Android build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository and submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Build Android toolchain image
+        run: docker build --tag drgram-android-builder .
+
+      - name: Compile Android applications
+        run: |
+          docker run --rm --user root \
+            --volume "${GITHUB_WORKSPACE}:/home/source" \
+            drgram-android-builder
+
+      - name: Upload APK and bundle outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: drgram-android-build-${{ github.run_number }}
+          path: |
+            TMessagesProj/build/outputs/apk/**/*.apk
+            TMessagesProj/build/outputs/bundle/**/*.aab
+            TMessagesProj/build/outputs/mapping/**/*.txt
+          if-no-files-found: error
+          retention-days: 14
