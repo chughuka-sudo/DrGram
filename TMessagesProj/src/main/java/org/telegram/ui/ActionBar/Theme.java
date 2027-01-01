@@ -8744,7 +8744,26 @@ public class Theme {
         return getColor(key, null, true);
     }
 
+    private static boolean isAmoledBackgroundColorKey(int key) {
+        return key == key_windowBackgroundWhite
+                || key == key_windowBackgroundGray
+                || key == key_chat_wallpaper
+                || key == key_chat_wallpaper_gradient_to1
+                || key == key_chat_wallpaper_gradient_to2
+                || key == key_chat_wallpaper_gradient_to3
+                || key == key_actionBarDefault
+                || key == key_actionBarDefaultArchived;
+    }
+
+    private static boolean shouldUseAmoledBackground(int key) {
+        return org.telegram.ui.DrGramMotion.isAmoledEnabled()
+                && isAmoledBackgroundColorKey(key);
+    }
+
     public static int getColor(int key, ResourcesProvider provider) {
+        if (shouldUseAmoledBackground(key)) {
+            return 0xff000000;
+        }
         if (provider != null) {
             if (provider.isCompactMode()) {
                 final Integer compactColor = getCompactColor(key, provider);
@@ -8770,6 +8789,9 @@ public class Theme {
     }
 
     public static int getColor(int key, boolean[] isDefault, boolean ignoreAnimation) {
+        if (shouldUseAmoledBackground(key)) {
+            return 0xff000000;
+        }
         if (SharedConfig.compactMode) {
             // compact mode swaps some message colors for its own keys, see getCompactColor
             final Integer compactColor = getCompactColor(key, null);
