@@ -99,6 +99,12 @@ public final class DrGramMotion {
 
     public static void setAmoledEnabled(boolean enabled) {
         MessagesController.getGlobalMainSettings().edit().putBoolean(AMOLED_KEY, enabled).apply();
+        AndroidUtilities.runOnUIThread(() -> {
+            // Re-resolve every bound theme background immediately, including the Contacts tab.
+            org.telegram.ui.ActionBar.ThemeBind.updateAll();
+            org.telegram.messenger.NotificationCenter.getGlobalInstance()
+                    .postNotificationName(org.telegram.messenger.NotificationCenter.needCheckSystemBarColors);
+        });
     }
 
     public static boolean shouldAnimate() {
