@@ -906,6 +906,9 @@ public abstract class BaseFragment {
         inTransitionAnimation = true;
         if (isOpen) {
             fragmentBeginToShow = true;
+            if (fragmentView != null) {
+                org.telegram.ui.DrGramMotion.onFragmentVisible(fragmentView, getClass().getName());
+            }
         }
     }
 

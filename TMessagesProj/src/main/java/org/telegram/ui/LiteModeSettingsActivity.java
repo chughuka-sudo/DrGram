@@ -32,6 +32,8 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.SeekBar;
+import android.widget.CheckBox;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -146,6 +148,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
                     presentFragment(new DrGramPluginsActivity());
                 } else if (item.type == ACTION_TYPE_APP_UPDATE) {
                     DrGramUpdateChecker.checkNow(getParentActivity());
+                } else if (item.type == ACTION_TYPE_OUTLINE_SETTINGS) {
+                    showOutlineSettingsDialog();
                 }
                 return;
             }
@@ -289,6 +293,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
         items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
         items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramOutlineTitle), SWITCH_TYPE_WHITE_OUTLINE));
         items.add(Item.asInfo(LocaleController.getString(R.string.DrGramOutlineInfo)));
+        items.add(Item.asAction(LocaleController.getString(R.string.DrGramOutlineSettings),
+                LocaleController.getString(R.string.DrGramOutlineSettingsInfo), ACTION_TYPE_OUTLINE_SETTINGS));
         items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramAmoledTitle), SWITCH_TYPE_AMOLED));
         items.add(Item.asInfo(LocaleController.getString(R.string.DrGramAmoledInfo)));
         items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionStyle),
@@ -356,6 +362,115 @@ public class LiteModeSettingsActivity extends BaseFragment {
         items.add(Item.asInfo(LocaleController.getString("LiteSmoothTransitionsInfo")));
 
         adapter.setItems(oldItems, items);
+    }
+
+    private void showOutlineSettingsDialog() {
+        Context context = getParentActivity();
+        LinearLayout container = new LinearLayout(context);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(20), dp(8), dp(20), dp(4));
+
+        TextView thicknessLabel = createOutlineSettingLabel(context, "");
+        SeekBar thickness = new SeekBar(context);
+        thickness.setMax(35);
+        thickness.setProgress(Math.round((DrGramOutline.getThickness() - 0.5f) * 10f));
+        updateOutlineThicknessLabel(thicknessLabel, thickness.getProgress());
+        thickness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) { updateOutlineThicknessLabel(thicknessLabel, progress); }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        addOutlineSetting(container, thicknessLabel, thickness);
+
+        TextView opacityLabel = createOutlineSettingLabel(context, "");
+        SeekBar opacity = new SeekBar(context);
+        opacity.setMax(90);
+        opacity.setProgress(DrGramOutline.getOpacity() - 10);
+        updateOutlineOpacityLabel(opacityLabel, opacity.getProgress());
+        opacity.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) { updateOutlineOpacityLabel(opacityLabel, progress); }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        addOutlineSetting(container, opacityLabel, opacity);
+
+        TextView radiusLabel = createOutlineSettingLabel(context, "");
+        SeekBar radius = new SeekBar(context);
+        radius.setMax(28);
+        radius.setProgress(Math.round(DrGramOutline.getCornerRadius()));
+        updateOutlineRadiusLabel(radiusLabel, radius.getProgress());
+        radius.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) { updateOutlineRadiusLabel(radiusLabel, progress); }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        addOutlineSetting(container, radiusLabel, radius);
+
+        final int[] colorIndex = { DrGramOutline.getColorIndex() };
+        TextView colorLabel = createOutlineSettingLabel(context, "");
+        CharSequence[] colors = {
+                LocaleController.getString(R.string.DrGramOutlineWhite),
+                LocaleController.getString(R.string.DrGramOutlineCyan),
+                LocaleController.getString(R.string.DrGramOutlineBlue),
+                LocaleController.getString(R.string.DrGramOutlineOrange)
+        };
+        Runnable updateColorLabel = () -> colorLabel.setText(LocaleController.getString(R.string.DrGramOutlineColor) + ": " + colors[colorIndex[0]]);
+        updateColorLabel.run();
+        colorLabel.setPadding(0, dp(9), 0, dp(9));
+        colorLabel.setOnClickListener(v -> new AlertDialog.Builder(getParentActivity())
+                .setTitle(LocaleController.getString(R.string.DrGramOutlineColor))
+                .setItems(colors, (dialog, which) -> {
+                    colorIndex[0] = which;
+                    updateColorLabel.run();
+                })
+                .show());
+        container.addView(colorLabel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        CheckBox dashed = new CheckBox(context);
+        dashed.setText(LocaleController.getString(R.string.DrGramOutlineDashed));
+        dashed.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        dashed.setChecked(DrGramOutline.isDashed());
+        container.addView(dashed, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle(LocaleController.getString(R.string.DrGramOutlineSettings));
+        builder.setView(container);
+        builder.setPositiveButton(LocaleController.getString(R.string.DrGramOutlineSave), (dialog, which) ->
+                DrGramOutline.setSettings(
+                        0.5f + thickness.getProgress() / 10f,
+                        opacity.getProgress() + 10,
+                        radius.getProgress(),
+                        colorIndex[0],
+                        dashed.isChecked()
+                ));
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        showDialog(builder.create());
+    }
+
+    private TextView createOutlineSettingLabel(Context context, String value) {
+        TextView label = new TextView(context);
+        label.setText(value);
+        label.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        label.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+        return label;
+    }
+
+    private void addOutlineSetting(LinearLayout container, TextView label, SeekBar seekBar) {
+        container.addView(label, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        container.addView(seekBar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(42)));
+    }
+
+    private void updateOutlineThicknessLabel(TextView label, int progress) {
+        label.setText(LocaleController.getString(R.string.DrGramOutlineThickness) + ": "
+                + String.format(java.util.Locale.US, "%.1f", 0.5f + progress / 10f) + " dp");
+    }
+
+    private void updateOutlineOpacityLabel(TextView label, int progress) {
+        label.setText(LocaleController.getString(R.string.DrGramOutlineOpacity) + ": " + (progress + 10) + "%");
+    }
+
+    private void updateOutlineRadiusLabel(TextView label, int progress) {
+        label.setText(LocaleController.getString(R.string.DrGramOutlineRadius) + ": " + progress + " dp");
     }
 
     private String getMotionStyleName() {
@@ -527,6 +642,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
         for (String key : grayKeys) data.append(key).append("=#FF929292\n");
         data.append("divider=#FF000000\n");
         data.append("chat_wallpaper_gradient_rotation=45\n");
+        for (int colorKey = 0; colorKey < Theme.colorsCount; colorKey++) {
+            String name = org.telegram.ui.ActionBar.ThemeColors.getStringName(colorKey);
+            if (DrGramMotion.isAmoledTextColorKey(name)) {
+                data.append(name).append("=#FFFFFFFF\n");
+            }
+        }
         return data.toString();
     }
 
@@ -666,6 +787,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
     private static final int ACTION_TYPE_MOTION_THEME = 2;
     private static final int ACTION_TYPE_PLUGIN_MANAGER = 3;
     private static final int ACTION_TYPE_APP_UPDATE = 4;
+    private static final int ACTION_TYPE_OUTLINE_SETTINGS = 5;
 
     private class Adapter extends AdapterWithDiffUtils {
 

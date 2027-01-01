@@ -80,6 +80,24 @@ public final class DrGramMotion {
         return MessagesController.getGlobalMainSettings().getBoolean(AMOLED_KEY, false);
     }
 
+    public static boolean isAmoledTextColorKey(String key) {
+        if (key == null || key.isEmpty()) return false;
+        String name = key.toLowerCase(java.util.Locale.US);
+        if (name.contains("background") || name.contains("selection") || name.contains("cursor")
+                || name.contains("selector") || name.contains("shadow") || name.contains("progress")
+                || name.contains("icon") || name.contains("underline") || name.contains("border")
+                || name.contains("stroke") || name.contains("gradient") || name.contains("checkbox")
+                || name.contains("radiobutton")) return false;
+        return name.contains("text") || name.contains("name") || name.contains("message")
+                || name.contains("title") || name.contains("subtitle") || name.contains("hint")
+                || name.contains("link") || name.contains("header") || name.contains("value")
+                || name.contains("caption") || name.contains("status") || name.contains("phone")
+                || name.contains("duration") || name.contains("performer") || name.contains("empty")
+                || name.contains("description") || name.contains("time") || name.contains("author")
+                || name.contains("label") || name.contains("tab") || name.contains("counter")
+                || name.contains("search") || name.contains("topic");
+    }
+
     public static void setAmoledEnabled(boolean enabled) {
         MessagesController.getGlobalMainSettings().edit().putBoolean(AMOLED_KEY, enabled).apply();
     }
