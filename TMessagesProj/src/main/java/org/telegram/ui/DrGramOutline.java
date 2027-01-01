@@ -10,6 +10,7 @@ import android.graphics.PathEffect;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.view.View;
@@ -149,28 +150,83 @@ public final class DrGramOutline {
         }
     }
 
+    /**
+     * A caller may register the exact local-coordinate path for a view whose geometry is not
+     * expressible as an Android Outline (for example an oval or a custom card with unequal corners).
+     * The provider must rebuild the path from the current view dimensions on every request.
+     */
+    public interface ShapeProvider {
+        void getPath(@NonNull View view, @NonNull Path outPath);
+    }
+
+    private static final WeakHashMap<View, ShapeProvider> EXPLICIT_SHAPES = new WeakHashMap<>();
+
+    public static void setShapeProvider(@NonNull View view, @Nullable ShapeProvider provider) {
+        if (provider == null) {
+            EXPLICIT_SHAPES.remove(view);
+            removeOutline(view);
+        } else {
+            EXPLICIT_SHAPES.put(view, provider);
+            if (isEnabled() && view.getWidth() > 0 && view.getHeight() > 0) {
+                attachOutline(view);
+            }
+        }
+        view.invalidate();
+    }
+
+    public static void setOvalShape(@NonNull View view) {
+        setShapeProvider(view, (target, path) ->
+                path.addOval(0, 0, target.getWidth(), target.getHeight(), Path.Direction.CW));
+    }
+
+    public static void setRoundRectShape(@NonNull View view, float radiusPx) {
+        setShapeProvider(view, (target, path) ->
+                path.addRoundRect(0, 0, target.getWidth(), target.getHeight(),
+                        Math.max(0, radiusPx), Math.max(0, radiusPx), Path.Direction.CW));
+    }
+
     private static boolean isSurface(View view) {
-        if (!isEnabled() || view.getWidth() < AndroidUtilities.dp(18) || view.getHeight() < AndroidUtilities.dp(16)
-                || view instanceof RecyclerView || view instanceof ChatMessageCell || view instanceof DialogCell) return false;
-        View parent = view.getParent() instanceof View ? (View) view.getParent() : null;
-        if (parent != null && hasShapeOutline(parent)
-                && parent.getWidth() >= view.getWidth() && parent.getHeight() >= view.getHeight()
-                && view.getLeft() <= AndroidUtilities.dp(2) && view.getTop() <= AndroidUtilities.dp(2)
-                && parent.getWidth() - view.getRight() <= AndroidUtilities.dp(2)
-                && parent.getHeight() - view.getBottom() <= AndroidUtilities.dp(2)) return false;
-        return hasShapeOutline(view)
-                || (view.isClickable() || view.isFocusable());
+        if (!isEnabled() || view.getWidth() < AndroidUtilities.dp(12)
+                || view.getHeight() < AndroidUtilities.dp(12)
+                || view instanceof RecyclerView || view instanceof ChatMessageCell
+                || view instanceof DialogCell) {
+            return false;
+        }
+        // A surface is eligible only when its owner supplies real shape geometry.
+        // Clickability/focusability and parent-size heuristics are deliberately not used.
+        return hasShapeOutline(view);
+    }
+
+    private static boolean populateOutline(View view, Outline outline) {
+        outline.setEmpty();
+
+        Drawable background = view.getBackground();
+        // A flat ColorDrawable only describes a filled rectangle, not a component's intended border.
+        if (background != null && !(background instanceof ColorDrawable)) {
+            background.getOutline(outline);
+        }
+
+        if (outline.isEmpty()) {
+            ViewOutlineProvider provider = view.getOutlineProvider();
+            if (provider != null && provider != ViewOutlineProvider.BACKGROUND) {
+                provider.getOutline(view, outline);
+            }
+        }
+        return !outline.isEmpty();
     }
 
     private static boolean hasShapeOutline(View view) {
-        Outline outline = new Outline();
-        Drawable background = view.getBackground();
-        if (background != null) background.getOutline(outline);
-        if (outline.isEmpty() && view.getClipToOutline()) {
-            ViewOutlineProvider provider = view.getOutlineProvider();
-            if (provider != null) provider.getOutline(view, outline);
+        if (EXPLICIT_SHAPES.containsKey(view)) {
+            return true;
         }
-        return !outline.isEmpty();
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+            return false;
+        }
+        Outline outline = new Outline();
+        Rect bounds = new Rect();
+        return populateOutline(view, outline)
+                && outline.getRect(bounds)
+                && outline.getRadius() >= 0f;
     }
 
     private static void attachOutline(View view) {
@@ -269,9 +325,10 @@ public final class DrGramOutline {
     private static final class OutlineDrawable extends Drawable {
         private final WeakReference<View> target;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path();
         private final Rect rect = new Rect();
-        private final RectF rectF = new RectF();
         private final Outline shape = new Outline();
+        private boolean shapeValid;
 
         OutlineDrawable(View view) {
             target = new WeakReference<>(view);
@@ -285,55 +342,69 @@ public final class DrGramOutline {
             View view = target.get();
             if (view == null) return;
             setBounds(0, 0, Math.max(0, view.getWidth()), Math.max(0, view.getHeight()));
-            shape.setEmpty();
-            Drawable background = view.getBackground();
-            if (background != null) background.getOutline(shape);
-            if (shape.isEmpty() && view.getClipToOutline()) {
-                ViewOutlineProvider provider = view.getOutlineProvider();
-                if (provider != null) provider.getOutline(view, shape);
-            }
-            if (shape.isEmpty() && view.getWidth() > 0 && view.getHeight() > 0) {
-                if (view instanceof android.widget.ImageView
-                        && view.isClickable()
-                        && Math.abs(view.getWidth() - view.getHeight()) <= AndroidUtilities.dp(8)) {
-                    shape.setOval(0, 0, view.getWidth(), view.getHeight());
-                } else {
-                    shape.setRoundRect(0, 0, view.getWidth(), view.getHeight(), AndroidUtilities.dp(getCornerRadius()));
-                }
-            }
+            shapeValid = resolvePath(view);
             invalidateSelf();
         }
 
-        @Override public void draw(@NonNull Canvas canvas) {
+        private boolean resolvePath(View view) {
+            path.rewind();
+
+            ShapeProvider explicitProvider = EXPLICIT_SHAPES.get(view);
+            if (explicitProvider != null) {
+                explicitProvider.getPath(view, path);
+                return !path.isEmpty();
+            }
+
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N
+                    || !populateOutline(view, shape)
+                    || !shape.getRect(rect)) {
+                return false;
+            }
+
+            // Outline exposes rectangle/round-rectangle bounds and radius. A negative radius
+            // denotes geometry that cannot be reconstructed from these public getters; do not
+            // replace it with a guessed rectangle. Such views must register an explicit Path.
+            float radius = shape.getRadius();
+            if (radius < 0f || rect.isEmpty()) {
+                return false;
+            }
+            if (radius > 0f) {
+                path.addRoundRect(rect.left, rect.top, rect.right, rect.bottom,
+                        radius, radius, Path.Direction.CW);
+            } else {
+                path.addRect(rect, Path.Direction.CW);
+            }
+            return true;
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
             View view = target.get();
             if (view == null || !isEnabled()) return;
+
+            // Resolve again while drawing so drawable/provider geometry changes are followed
+            // even when a view keeps the same measured size.
+            shapeValid = resolvePath(view);
+            if (!shapeValid || path.isEmpty()) return;
+
             Rect bounds = getBounds();
             if (bounds.width() <= 0 || bounds.height() <= 0) return;
+
             configurePaint(paint, 1f);
-            shape.getRect(rect);
-            rectF.set(rect);
-            float inset = paint.getStrokeWidth() * .5f;
-            rectF.inset(inset, inset);
-            if (view instanceof android.widget.ImageView
-                    && view.isClickable()
-                    && Math.abs(view.getWidth() - view.getHeight()) <= AndroidUtilities.dp(8)) {
-                canvas.drawOval(rectF, paint);
-            } else {
-                float radius = shape.getRadius();
-                if (radius >= 0f) {
-                    float corner = Math.max(0f, radius - inset);
-                    canvas.drawRoundRect(rectF, corner, corner, paint);
-                } else {
-                    canvas.drawRect(rectF, paint);
-                }
-            }
+            int save = canvas.save();
+            canvas.clipRect(0, 0, bounds.width(), bounds.height());
+            canvas.drawPath(path, paint);
+            canvas.restoreToCount(save);
         }
 
         @Override public void setAlpha(int alpha) { invalidateSelf(); }
-        @Override public void setColorFilter(@Nullable android.graphics.ColorFilter colorFilter) {
+
+        @Override
+        public void setColorFilter(@Nullable android.graphics.ColorFilter colorFilter) {
             paint.setColorFilter(colorFilter);
             invalidateSelf();
         }
+
         @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }
