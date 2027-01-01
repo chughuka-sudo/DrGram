@@ -265,8 +265,14 @@
     <string name="RemindDayYearAt">\'Напомнить\' d MMM yyyy \'в\' HH:mm</string>
 <string name="DrGramMotionTitle">Включить DrGram Motion</string>
 <string name="DrGramMotionInfo">Эффекты Motion для новых элементов интерфейса. Переходы между страницами по умолчанию отключены.</string>
+<string name="DrGramSettingsTitle">DoctorGram</string>
+<string name="DrGramSettingsGeneral">Интерфейс</string>
+<string name="DrGramSettingsAppearance">Внешний вид</string>
+<string name="DrGramSettingsMaintenance">Обслуживание</string>
+<string name="DrGramPowerSavingInfo">Настройки энергосбережения и автовоспроизведения медиа.</string>
+<string name="LiteOptionsTitle">Энергосбережение</string>
 <string name="DrGramModSettings">Настройки Мода</string>
-<string name="DrGramModSettingsInfo">Анимации Motion, оформление и энергосбережение.</string>
+<string name="DrGramModSettingsInfo">Настройка интерфейса, анимаций и внешнего вида.</string>
 <string name="DrGramMotionHeader">Анимации Motion</string>
 <string name="DrGramMotionStyle">Стиль анимации Motion</string>
 <string name="DrGramMotionTheme">Применить полное оформление Motion</string>

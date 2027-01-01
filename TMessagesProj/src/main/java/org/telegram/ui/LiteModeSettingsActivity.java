@@ -106,7 +106,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
     public View createView(Context context) {
         setHasOwnBackground(true);
         simpleActionBar.setBackButtonImage(R.drawable.ic_ab_back);
-        simpleActionBar.setTitle(LocaleController.getString(R.string.DrGramModSettings));
+        simpleActionBar.setTitle(LocaleController.getString(R.string.LiteOptionsTitle));
         simpleActionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -134,26 +134,8 @@ public class LiteModeSettingsActivity extends BaseFragment {
         listView.setItemAnimator(itemAnimator);
         contentView.addView(listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
         listView.setOnItemClickListener((view, position, x, y) -> {
-            if (view == null || position < 0 || position >= items.size()) {
-                return;
-            }
+            if (view == null || position < 0 || position >= items.size()) return;
             final Item item = items.get(position);
-
-            if (item.viewType == VIEW_TYPE_ACTION) {
-                if (item.type == ACTION_TYPE_MOTION_STYLE) {
-                    showMotionStyleDialog();
-                } else if (item.type == ACTION_TYPE_MOTION_THEME) {
-                    applyMotionTheme();
-                } else if (item.type == ACTION_TYPE_PLUGIN_MANAGER) {
-                    presentFragment(new DrGramPluginsActivity());
-                } else if (item.type == ACTION_TYPE_APP_UPDATE) {
-                    DrGramUpdateChecker.checkNow(getParentActivity());
-                } else if (item.type == ACTION_TYPE_OUTLINE_SETTINGS) {
-                    showOutlineSettingsDialog();
-                }
-                return;
-            }
-
             if (item.viewType == VIEW_TYPE_SWITCH || item.viewType == VIEW_TYPE_CHECKBOX) {
                 if (LiteMode.isPowerSaverApplied()) {
                     restrictBulletin = BulletinFactory.of(this).createSimpleBulletin(new BatteryDrawable(.1f, Color.WHITE, Theme.getColor(Theme.key_dialogSwipeRemove), 1.3f), LocaleController.getString(R.string.LiteBatteryRestricted)).show();
@@ -168,39 +150,12 @@ public class LiteModeSettingsActivity extends BaseFragment {
                         return;
                     }
                 }
-                boolean value = LiteMode.isEnabledSetting(item.flags);
-                LiteMode.toggleFlag(item.flags, !value);
+                LiteMode.toggleFlag(item.flags, !LiteMode.isEnabledSetting(item.flags));
                 updateValues();
-            } else if (item.viewType == VIEW_TYPE_SWITCH2) {
-                if (item.type == SWITCH_TYPE_SMOOTH_TRANSITIONS) {
-                    SharedPreferences preferences = MessagesController.getGlobalMainSettings();
-                    boolean animations = preferences.getBoolean("view_animations", true);
-                    SharedPreferences.Editor editor = preferences.edit();
-                    editor.putBoolean("view_animations", !animations);
-                    SharedConfig.setAnimationsEnabled(!animations);
-                    editor.commit();
-                    ((TextCell) view).setChecked(!animations);
-                } else if (item.type == SWITCH_TYPE_DRGRAM_MOTION) {
-                    boolean enabled = !DrGramMotion.isEnabled();
-                    DrGramMotion.setEnabled(enabled);
-                    ((TextCell) view).setChecked(enabled);
-                } else if (item.type == SWITCH_TYPE_PAGE_TRANSITIONS) {
-                    boolean enabled = !DrGramMotion.arePageTransitionsEnabled();
-                    DrGramMotion.setPageTransitionsEnabled(enabled);
-                    ((TextCell) view).setChecked(enabled);
-                } else if (item.type == SWITCH_TYPE_WHITE_OUTLINE) {
-                    boolean enabled = !DrGramOutline.isEnabled();
-                    DrGramOutline.setEnabled(enabled);
-                    ((TextCell) view).setChecked(enabled);
-                } else if (item.type == SWITCH_TYPE_AMOLED) {
-                    boolean enabled = !DrGramMotion.isAmoledEnabled();
-                    if (setAmoledMode(enabled)) {
-                        ((TextCell) view).setChecked(enabled);
-                    }
-                }
             }
             GlassEngine.getCurrentGlassSettings();
         });
+
 
         fragmentView = contentView;
         FLAGS_CHAT = AndroidUtilities.isTablet() ? (LiteMode.FLAGS_CHAT & ~LiteMode.FLAG_CHAT_FORUM_TWOCOLUMN) : LiteMode.FLAGS_CHAT;
@@ -285,30 +240,7 @@ public class LiteModeSettingsActivity extends BaseFragment {
     private void updateItems() {
         oldItems.clear();
         oldItems.addAll(items);
-
         items.clear();
-
-        items.add(Item.asHeader(LocaleController.getString(R.string.DrGramMotionHeader)));
-        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramMotionTitle), SWITCH_TYPE_DRGRAM_MOTION));
-        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramMotionInfo)));
-        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramOutlineTitle), SWITCH_TYPE_WHITE_OUTLINE));
-        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramOutlineInfo)));
-        items.add(Item.asAction(LocaleController.getString(R.string.DrGramOutlineSettings),
-                LocaleController.getString(R.string.DrGramOutlineSettingsInfo), ACTION_TYPE_OUTLINE_SETTINGS));
-        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramAmoledTitle), SWITCH_TYPE_AMOLED));
-        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramAmoledInfo)));
-        items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionStyle),
-                getMotionStyleName(), ACTION_TYPE_MOTION_STYLE));
-        items.add(Item.asAction(LocaleController.getString(R.string.DrGramMotionTheme),
-                LocaleController.getString(R.string.DrGramMotionThemeAction), ACTION_TYPE_MOTION_THEME));
-        items.add(Item.asSwitch(LocaleController.getString(R.string.DrGramPageTransitionsTitle), SWITCH_TYPE_PAGE_TRANSITIONS));
-        items.add(Item.asInfo(LocaleController.getString(R.string.DrGramPageTransitionsInfo)));
-
-        items.add(Item.asHeader(LocaleController.getString(R.string.DrGramPluginsHeader)));
-        items.add(Item.asAction(LocaleController.getString(R.string.DrGramPluginsTitle),
-                LocaleController.getString(R.string.DrGramPluginsOpen), ACTION_TYPE_PLUGIN_MANAGER));
-        items.add(Item.asAction(LocaleController.getString(R.string.DrGramUpdateButton),
-                LocaleController.getString(R.string.DrGramUpdateCheckAction), ACTION_TYPE_APP_UPDATE));
 
         items.add(Item.asHeader(LocaleController.getString(R.string.DrGramPowerSavingHeader)));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -337,30 +269,20 @@ public class LiteModeSettingsActivity extends BaseFragment {
         items.add(Item.asSwitch(R.drawable.msg2_ask_question, LocaleController.getString(R.string.LiteOptionsChat), FLAGS_CHAT));
         if (expanded[2]) {
             items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsBackground"), LiteMode.FLAG_CHAT_BACKGROUND));
-            if (!AndroidUtilities.isTablet()) {
-                items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsTopics"), LiteMode.FLAG_CHAT_FORUM_TWOCOLUMN));
-            }
+            if (!AndroidUtilities.isTablet()) items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsTopics"), LiteMode.FLAG_CHAT_FORUM_TWOCOLUMN));
             items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsSpoiler"), LiteMode.FLAG_CHAT_SPOILER));
-            if (SharedConfig.canBlurChat()) {
-                items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsBlur2"), LiteMode.FLAG_CHAT_BLUR));
-            }
+            if (SharedConfig.canBlurChat()) items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsBlur2"), LiteMode.FLAG_CHAT_BLUR));
             if (Build.VERSION.SDK_INT >= 33 && (SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_AVERAGE || BuildVars.DEBUG_PRIVATE_VERSION)) {
                 items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsLiquidGlass"), LiteMode.FLAG_LIQUID_GLASS));
             }
             items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsScale"), LiteMode.FLAG_CHAT_SCALE));
-            if (ThanosEffect.supports()) {
-                items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsThanos"), LiteMode.FLAG_CHAT_THANOS));
-            }
+            if (ThanosEffect.supports()) items.add(Item.asCheckbox(LocaleController.getString("LiteOptionsThanos"), LiteMode.FLAG_CHAT_THANOS));
         }
         items.add(Item.asSwitch(R.drawable.msg2_call_earpiece, LocaleController.getString(R.string.LiteOptionsCalls), LiteMode.FLAG_CALLS_ANIMATIONS));
         items.add(Item.asSwitch(R.drawable.msg2_videocall, LocaleController.getString(R.string.LiteOptionsAutoplayVideo), LiteMode.FLAG_AUTOPLAY_VIDEOS));
         items.add(Item.asSwitch(R.drawable.msg2_gif, LocaleController.getString(R.string.LiteOptionsAutoplayGifs), LiteMode.FLAG_AUTOPLAY_GIFS));
         items.add(Item.asSwitch(R.drawable.photo_star, LocaleController.getString(R.string.LiteOptionsParticles), LiteMode.FLAG_PARTICLES));
         items.add(Item.asInfo(""));
-
-        items.add(Item.asSwitch(LocaleController.getString(R.string.LiteSmoothTransitions), SWITCH_TYPE_SMOOTH_TRANSITIONS));
-        items.add(Item.asInfo(LocaleController.getString("LiteSmoothTransitionsInfo")));
-
         adapter.setItems(oldItems, items);
     }
 
@@ -725,22 +647,15 @@ public class LiteModeSettingsActivity extends BaseFragment {
     }
 
     private void updateInfo() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP) {
-            return;
-        }
-
-        if (items.isEmpty()) {
-            updateItems();
-        } else if (items.size() >= 2) {
-            items.set(1, Item.asInfo(
-                LiteMode.getPowerSaverLevel() <= 0 ?
-                    LocaleController.getString(R.string.LiteBatteryInfoDisabled) :
-                LiteMode.getPowerSaverLevel() >= 100 ?
-                    LocaleController.getString(R.string.LiteBatteryInfoEnabled) :
-                    LocaleController.formatString(R.string.LiteBatteryInfoBelow, String.format("%d%%", LiteMode.getPowerSaverLevel()))
-            ));
-            adapter.notifyItemChanged(1);
-        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.LOLLIPOP || items.size() <= 2) return;
+        items.set(2, Item.asInfo(
+            LiteMode.getPowerSaverLevel() <= 0 ?
+                LocaleController.getString(R.string.LiteBatteryInfoDisabled) :
+            LiteMode.getPowerSaverLevel() >= 100 ?
+                LocaleController.getString(R.string.LiteBatteryInfoEnabled) :
+                LocaleController.formatString(R.string.LiteBatteryInfoBelow, String.format("%d%%", LiteMode.getPowerSaverLevel()))
+        ));
+        adapter.notifyItemChanged(2);
     }
 
     private void updateValues() {

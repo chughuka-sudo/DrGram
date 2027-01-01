@@ -12177,8 +12177,13 @@
     <string name="AdsInfoCompactButton">Launch your Ad</string>
 <string name="DrGramMotionTitle">DrGram Motion</string>
 <string name="DrGramMotionInfo">Motion-inspired effects for newly inserted interface elements. Page transitions stay disabled by default.</string>
+<string name="DrGramSettingsTitle">DoctorGram</string>
+<string name="DrGramSettingsGeneral">Interface</string>
+<string name="DrGramSettingsAppearance">Appearance</string>
+<string name="DrGramSettingsMaintenance">Maintenance</string>
+<string name="DrGramPowerSavingInfo">Battery optimization and media autoplay settings.</string>
 <string name="DrGramModSettings">Mod Settings</string>
-<string name="DrGramModSettingsInfo">Motion animations, appearance and power options.</string>
+<string name="DrGramModSettingsInfo">Interface customization, motion and appearance.</string>
 <string name="DrGramMotionHeader">Motion animations</string>
 <string name="DrGramMotionStyle">Motion animation style</string>
 <string name="DrGramMotionTheme">Apply the full Motion appearance</string>
