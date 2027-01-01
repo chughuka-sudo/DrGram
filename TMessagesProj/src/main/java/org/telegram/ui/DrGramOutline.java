@@ -315,9 +315,12 @@ public final class DrGramOutline {
     public static void drawSurfaceOutline(Canvas canvas, int width, int height, float radius, float alpha) {
         if (!isEnabled() || canvas == null || width <= 0 || height <= 0 || alpha <= 0f) return;
         float stroke = AndroidUtilities.dp(getThickness());
-        float inset = stroke * .5f;
+        float horizontalInset = stroke * .5f;
+        // Keep adjacent chat borders visually separated even when RecyclerView rows
+        // are packed tightly. The content layout remains unchanged.
+        float verticalInset = AndroidUtilities.dp(3f) + stroke * .5f;
         float corner = AndroidUtilities.dp(getCornerRadius());
-        MESSAGE_RECT.set(inset, inset, width - inset, height - inset);
+        MESSAGE_RECT.set(horizontalInset, verticalInset, width - horizontalInset, height - verticalInset);
         configurePaint(SURFACE_PAINT, alpha);
         canvas.drawRoundRect(MESSAGE_RECT, corner, corner, SURFACE_PAINT);
     }
