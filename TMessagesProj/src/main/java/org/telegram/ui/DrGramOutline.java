@@ -158,7 +158,8 @@ public final class DrGramOutline {
                 && view.getLeft() <= AndroidUtilities.dp(2) && view.getTop() <= AndroidUtilities.dp(2)
                 && parent.getWidth() - view.getRight() <= AndroidUtilities.dp(2)
                 && parent.getHeight() - view.getBottom() <= AndroidUtilities.dp(2)) return false;
-        return hasShapeOutline(view);
+        return hasShapeOutline(view)
+                || (view.isClickable() || view.isFocusable());
     }
 
     private static boolean hasShapeOutline(View view) {
@@ -290,6 +291,15 @@ public final class DrGramOutline {
             if (shape.isEmpty() && view.getClipToOutline()) {
                 ViewOutlineProvider provider = view.getOutlineProvider();
                 if (provider != null) provider.getOutline(view, shape);
+            }
+            if (shape.isEmpty() && view.getWidth() > 0 && view.getHeight() > 0) {
+                if (view instanceof android.widget.ImageView
+                        && view.isClickable()
+                        && Math.abs(view.getWidth() - view.getHeight()) <= AndroidUtilities.dp(8)) {
+                    shape.setOval(0, 0, view.getWidth(), view.getHeight());
+                } else {
+                    shape.setRoundRect(0, 0, view.getWidth(), view.getHeight(), AndroidUtilities.dp(getCornerRadius()));
+                }
             }
             invalidateSelf();
         }
