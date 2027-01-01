@@ -372,7 +372,7 @@ public final class DrGramOutline {
                 path.addRoundRect(rect.left, rect.top, rect.right, rect.bottom,
                         radius, radius, Path.Direction.CW);
             } else {
-                path.addRect(rect, Path.Direction.CW);
+                path.addRect((float) rect.left, (float) rect.top, (float) rect.right, (float) rect.bottom, Path.Direction.CW);
             }
             return true;
         }
