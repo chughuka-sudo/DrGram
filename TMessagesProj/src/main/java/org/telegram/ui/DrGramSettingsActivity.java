@@ -710,7 +710,7 @@ public class DrGramSettingsActivity extends BaseFragment {
                 return;
             }
 
-            final Item item = items.get(position);
+            final DrGramSettingsActivity.Item item = items.get(position);
             final int viewType = holder.getItemViewType();
             if (viewType == VIEW_TYPE_HEADER) {
                 HeaderCell headerCell = (HeaderCell) holder.itemView;
