@@ -94,8 +94,7 @@ public final class DrGramMotion {
                 || name.contains("caption") || name.contains("status") || name.contains("phone")
                 || name.contains("duration") || name.contains("performer") || name.contains("empty")
                 || name.contains("description") || name.contains("time") || name.contains("author")
-                || name.contains("label") || name.contains("tab") || name.contains("counter")
-                || name.contains("search") || name.contains("topic");
+                || name.contains("label");
     }
 
     public static void setAmoledEnabled(boolean enabled) {
