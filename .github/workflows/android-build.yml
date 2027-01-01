@@ -81,16 +81,36 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "Release keystore and alias validated."
 
-      - name: Build Android toolchain image
-        run: docker build --tag drgram-android-builder .
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Android toolchain image (cached)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          tags: drgram-android-builder:latest
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/drgram-gradle-home
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle', '**/*.gradle.kts', '**/gradle-wrapper.properties', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
 
       - name: Compile Android applications
         run: |
           test -n "${RELEASE_KEY_PASSWORD:-}" || { echo "Missing release key password"; exit 1; }
           test -n "${RELEASE_KEY_ALIAS:-}" || { echo "Missing release key alias"; exit 1; }
           test -n "${RELEASE_STORE_PASSWORD:-}" || { echo "Missing release store password"; exit 1; }
+          mkdir -p "${{ runner.temp }}/drgram-gradle-home"
           docker run --rm --user root \
             --volume "${GITHUB_WORKSPACE}:/home/source" \
+            --volume "${{ runner.temp }}/drgram-gradle-home:/home/gradle/.gradle" \
             -e RELEASE_KEY_PASSWORD \
             -e RELEASE_KEY_ALIAS \
             -e RELEASE_STORE_PASSWORD \
