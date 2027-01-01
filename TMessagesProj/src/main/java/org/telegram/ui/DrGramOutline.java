@@ -11,7 +11,6 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
@@ -310,22 +309,21 @@ public final class DrGramOutline {
             Rect bounds = getBounds();
             if (bounds.width() <= 0 || bounds.height() <= 0) return;
             configurePaint(paint, 1f);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                Path path = shape.getPath();
-                if (path != null) {
-                    canvas.drawPath(path, paint);
-                    return;
-                }
-            }
-            shape.getRect(rect);
-            rectF.set(rect);
             float inset = paint.getStrokeWidth() * .5f;
-            rectF.inset(inset, inset);
-            if (shape.isOval()) canvas.drawOval(rectF, paint);
-            else if (shape.isRoundRect()) {
-                float corner = Math.max(0f, shape.getRadius() - inset);
+            if (shape.getRect(rect)) {
+                rectF.set(rect);
+                rectF.inset(inset, inset);
+                float radius = shape.getRadius();
+                if (radius < 0f) canvas.drawOval(rectF, paint);
+                else if (radius > 0f) {
+                    float corner = Math.max(0f, radius - inset);
+                    canvas.drawRoundRect(rectF, corner, corner, paint);
+                } else canvas.drawRect(rectF, paint);
+            } else {
+                rectF.set(inset, inset, bounds.width() - inset, bounds.height() - inset);
+                float corner = Math.max(0f, AndroidUtilities.dp(getCornerRadius()) - inset);
                 canvas.drawRoundRect(rectF, corner, corner, paint);
-            } else canvas.drawRect(rectF, paint);
+            }
         }
 
         @Override public void setAlpha(int alpha) { invalidateSelf(); }
